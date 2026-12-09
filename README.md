@@ -15,6 +15,67 @@ Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre re
 7. Pour le workflow des branches et les acces directs, suivre [COLLABORATION.md](COLLABORATION.md).
 8. Pour les resultats et metriques a fournir, suivre [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md).
 
+## Execution de la phase 1
+
+Executez les commandes suivantes depuis la racine du depot avec Python 3.11 ou plus recent.
+
+```powershell
+python -m pip install -e ".[test]"
+python -m vericlaim data/sample-claim/claim.json --official-fixtures
+python -m vericlaim data/synthetic-dataset/claims.json --official-fixtures
+python -m pytest
+```
+
+La commande produit un plan JSON par dossier. Elle normalise le formulaire et sa
+police, verifie les pieces et prepare dans l'ordre les specialistes formulaire,
+document et image. Elle indique les sources de chaque etape et les problemes
+rencontres. Les dates suivent le format ISO et les montants sont des chaines
+decimales a deux chiffres apres la virgule. Les montants acceptes vont de
+0 a 999 999 999,99 EUR. `declared_policy` conserve les conditions declarees.
+`policy_authority` distingue un registre verifie (`registry`), une police
+synthetique de demonstration (`synthetic_fixture`), une police introuvable
+(`unresolved`) et un conflit de conditions (`conflict`).
+
+- `ready` indique que le dossier peut passer a l'etape suivante. Un specialiste
+  est `unavailable` si aucune piece recevable ne lui est destinee.
+- `degraded` indique qu'une partie du dossier reste exploitable malgre un
+  probleme, par exemple une piece declaree manquante ou une police introuvable.
+- `invalid_input` bloque la planification du dossier, par exemple si le
+  formulaire est invalide ou qu'une piece sort de la racine autorisee. La
+  commande renvoie le code 1 si au moins un dossier est bloque, sinon 0.
+
+Pour les depots ordinaires, utilisez un repertoire dedie par dossier simple.
+Dans un lot, les pieces du premier dossier sont sous `attachments/0/` a cote
+du manifeste, celles du deuxieme sous `attachments/1/`, et ainsi de suite.
+Chaque chemin declare est relatif au repertoire du dossier concerne.
+`--root` definit la racine de lecture du manifeste et des pieces, sans
+elargir les droits d'un dossier. Les repertoires de depot et leurs parents
+doivent rester sous le controle de l'operateur. L'operateur fournit le registre
+de confiance avec `--policies`, depuis un repertoire exterieur au depot.
+
+`--official-fixtures` est reserve aux deux manifestes fournis avec le depot.
+Il autorise le dossier partage `data/sample-claim/` et charge le registre
+officiel pour les cas en lot. En mode ordinaire, une police declaree sans
+correspondance dans le registre reste non verifiee.
+
+Les formats reconnus sont le texte UTF-8, le PDF, le SVG, le PNG et le JPEG.
+L'entree controle le chemin et le fichier ouvert, limite le lot a 100 dossiers
+et chaque dossier a 20 pieces, et calcule le SHA-256 de chaque piece acceptee.
+`read_verified_attachment` remet uniquement les octets d'une piece autorisee
+pour le dossier et correspondant a cette empreinte. Le decodage complet reste
+du ressort des specialistes. Les dossiers bloques conservent leur identifiant
+et leur pointeur JSON des que ces informations sont disponibles.
+
+`vericlaim.evidence` valide un EvidenceStore avec le schema officiel et rejette
+les identifiants dupliques ainsi que les valeurs JSON non reproductibles.
+`serialize_decision_store` verifie le dossier, les sources et les producteurs
+autorises par le coordinateur. Il transmet les faits structures approuves
+dans un export JSON immuable. Les textes bruts des specialistes et des
+agregats restent dans le store interne. La CLI s'arrete a la planification.
+
+Pour les futurs scripts d'entrainement, ciblez Python 3.11 ou 3.12 sur Kaggle
+ou Colab. L'application principale conserve sa propre plage de compatibilite.
+
 ## Travail demande aux equipes
 
 Construire un prototype qui transforme un dossier de sinistre automobile en decision exploitable et verifiable.
