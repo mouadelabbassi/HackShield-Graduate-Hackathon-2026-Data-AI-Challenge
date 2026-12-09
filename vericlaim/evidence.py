@@ -10,6 +10,15 @@ from jsonschema.exceptions import ValidationError
 
 
 SCHEMA_PATH = Path(__file__).resolve().parent.parent / "contracts" / "evidence-store.schema.json"
+SPECIALIST_CONFIDENCE = {
+    "form_field": ("form", "form", "literal_observation"),
+    "txt_field": ("pdf", "document", "literal_observation"),
+    "pdf_text": ("pdf", "document", "literal_observation"),
+    "pdf_ocr": ("pdf", "document", "minimum_ocr_word_score"),
+    "synthetic_svg_metadata": ("image", "image", "literal_observation"),
+    "raster_preprocessing": ("image", "image", "literal_observation"),
+    "vehicle_detector": ("image", "image", "detector_score"),
+}
 
 
 class EvidenceError(ValueError):
@@ -23,6 +32,9 @@ class EvidenceSource:
     claim_id: str
     source_type: str
     producer: str
+    extraction_method: str | None = None
+    confidence_basis: str | None = None
+    attachment_sha256: str | None = None
 
 
 @dataclass(frozen=True)
@@ -57,10 +69,10 @@ def check_json_types(value: object) -> None:
         raise TypeError("Expected a JSON-native value.")
 
 
-def encode_evidence_json(value: object) -> str:
+def encode_evidence_json(value: object, *, sort_keys: bool = False) -> str:
     try:
         check_json_types(value)
-        return json.dumps(value, allow_nan=False, separators=(",", ":"))
+        return json.dumps(value, allow_nan=False, separators=(",", ":"), sort_keys=sort_keys)
     except (TypeError, ValueError, RecursionError) as error:
         raise EvidenceError("invalid_evidence_store", "EvidenceStore must contain valid JSON values.") from error
 
@@ -78,14 +90,31 @@ def validate_evidence_store(store: object) -> None:
 
     if not store["claim_id"].strip():
         raise EvidenceError("invalid_evidence_store", "Claim ID cannot be blank.")
+    check_evidence_ids(store["evidences"])
+
+
+def check_evidence_ids(records: list[dict]) -> None:
     seen = set()
-    for index, evidence in enumerate(store["evidences"]):
+    for index, evidence in enumerate(records):
         evidence_id = evidence["evidence_id"]
         if re.fullmatch(r"ev-[a-z0-9-]+", evidence_id) is None:
             raise EvidenceError("invalid_evidence_store", f"Evidence ID at index {index} is invalid.")
         if evidence_id in seen:
             raise EvidenceError("duplicate_evidence_id", f"Evidence ID at index {index} is duplicated.")
         seen.add(evidence_id)
+
+
+def validate_specialist_records(records: object) -> None:
+    encode_evidence_json(records)
+    validator = evidence_validator()
+    record_schema = validator.schema["properties"]["evidences"]
+    try:
+        validator.evolve(schema=record_schema).validate(records)
+    except ValidationError as error:
+        raise EvidenceError(
+            "invalid_evidence_store", f"{error.json_path} failed evidence {error.validator} validation."
+        ) from error
+    check_evidence_ids(records)
 
 
 def merge_evidence(store: dict, new_records: list[dict]) -> dict:
@@ -135,13 +164,33 @@ def serialize_decision_store(
         ):
             raise EvidenceError("invalid_provenance", "Evidence locator, claim, or producer is unauthorized.")
         attributes = project_attributes(facts.attributes, record.get("attributes", {}))
+        tags = {
+            "extraction_method": source.extraction_method,
+            "confidence_basis": source.confidence_basis,
+            "attachment_sha256": source.attachment_sha256,
+        }
+        if any(record.get(key) != value for key, value in tags.items()):
+            raise EvidenceError("invalid_provenance", "Evidence metadata does not match its approved source.")
+        if source.extraction_method is not None or source.confidence_basis is not None:
+            if (
+                SPECIALIST_CONFIDENCE.get(source.extraction_method)
+                != (source.source_type, source.producer, source.confidence_basis)
+                or record.get("producer") != source.producer
+                or record.get("claim_id") != claim_id
+            ):
+                raise EvidenceError("invalid_provenance", "Evidence method or producer is unauthorized.")
+        if source.attachment_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", source.attachment_sha256):
+            raise EvidenceError("invalid_provenance", "Evidence attachment digest is invalid.")
+        description = source.extraction_method or source.source_type
         records.append({
             "evidence_id": record["evidence_id"],
             "source_type": source.source_type,
             "source_ref": source_ref,
-            "claim": f"Validated {source.source_type} observation.",
+            "claim": f"Validated {description.replace('_', ' ')} observation.",
             "confidence": record["confidence"],
             "attributes": attributes,
+            "producer": source.producer,
+            **{key: value for key, value in tags.items() if value is not None},
         })
     projection = {
         "claim_id": claim_id,

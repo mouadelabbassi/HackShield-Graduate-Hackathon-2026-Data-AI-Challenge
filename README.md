@@ -21,8 +21,8 @@ Executez les commandes suivantes depuis la racine du depot avec Python 3.11 ou p
 
 ```powershell
 python -m pip install -e ".[test]"
-python -m vericlaim data/sample-claim/claim.json --official-fixtures
-python -m vericlaim data/synthetic-dataset/claims.json --official-fixtures
+python -m vericlaim data/sample-claim/claim.json --official-fixtures --plan-only
+python -m vericlaim data/synthetic-dataset/claims.json --official-fixtures --plan-only
 python -m pytest
 ```
 
@@ -71,10 +71,99 @@ les identifiants dupliques ainsi que les valeurs JSON non reproductibles.
 `serialize_decision_store` verifie le dossier, les sources et les producteurs
 autorises par le coordinateur. Il transmet les faits structures approuves
 dans un export JSON immuable. Les textes bruts des specialistes et des
-agregats restent dans le store interne. La CLI s'arrete a la planification.
+agregats restent dans le store interne. L'option `--plan-only` s'arrete a la planification.
 
 Pour les futurs scripts d'entrainement, ciblez Python 3.11 ou 3.12 sur Kaggle
 ou Colab. L'application principale conserve sa propre plage de compatibilite.
+
+## Execution de la phase 2
+
+La commande par defaut execute les specialistes dans l'ordre formulaire,
+document, image. Chaque piece est relue et son SHA-256 verifie avant extraction.
+
+```powershell
+python -m vericlaim data/sample-claim/claim.json --official-fixtures
+python -m vericlaim data/synthetic-dataset/claims.json --official-fixtures
+python -m pytest
+```
+
+Le bloc `execution` du JSON affiche le statut des specialistes et le
+`evidence_store_draft`. Le brouillon contient les preuves validees selon la partie
+`evidences` du schema officiel. Le coordinateur attribue l'identifiant, le dossier,
+le producteur et le localisateur de chaque preuve. Les valeurs sont comparees
+aux lignes lues ou aux observations du decodage de la piece verifiee. Les
+documents et images portent aussi le SHA-256 de la piece. L'identifiant tient
+compte du contenu de l'observation et de cette empreinte. Les exportations
+destinees a la decision conservent la methode, la base de confiance et le
+producteur approuves. Les valeurs contradictoires sont
+conservees avec leurs sources. Le brouillon attend le score de fraude et
+l'audit de coherence avant de devenir un EvidenceStore final.
+
+- Le formulaire fournit des pointeurs JSON vers les champs declares. Les TXT
+  et PDF recherchables fournissent des champs etiquetes et des references de
+  ligne ou de page et ligne d'extraction. Une confiance de `1.0` avec la base
+  `literal_observation` caracterise une lecture directe, sans evaluer la veracite.
+- Les scans et les pages mixtes dont le texte natif ne fournit pas tous les
+  champs principaux peuvent passer par l'OCR local. Les lignes OCR ont un
+  localisateur distinct des lignes de texte natif. Installez l'extra
+  `ocr` et mettez Tesseract et ses langues dans le `PATH` de l'operateur.
+  Activez l'option `--ocr` et indiquez au besoin `--ocr-language fra+eng`.
+  Le score OCR est le minimum des scores de mots pour la ligne citee.
+- Les SVG officiels produisent des observations de metadonnees etiquetees.
+  La structure des JPEG et PNG est controlee avant decodage, notamment la
+  fin du fichier et les sommes de controle des blocs PNG. Les images sont
+  orientees, converties en RGB et redimensionnees
+  au besoin. En l'absence de detecteur, la sortie expose seulement la geometrie
+  et l'etat `model_unavailable`. Une piece illisible ou un specialiste en echec
+  laisse les autres preuves disponibles.
+
+### Limites des processus de traitement
+
+Le decodage PDF et raster, l'OCR et le detecteur s'executent dans des processus
+separes. Les valeurs par defaut de `WorkerLimits` sont 25 secondes murales,
+15 secondes CPU, 768 Mio de memoire et 256 Kio de reponse JSON par piece.
+Le parent lit la reponse dans une zone partagee de taille fixe. Le TXT borne
+et les seules metadonnees SVG des fixtures officielles restent dans le parent.
+
+- Sur Windows, un Job Object impose un budget CPU utilisateur et une limite
+  de memoire engagee a l'ensemble du groupe. Il autorise le processus de
+  travail et un processus auxiliaire pour l'OCR. La fermeture du Job termine
+  ses processus. Une politique hote qui interdit l'affectation au Job rend
+  le traitement indisponible.
+- Sur Linux, les limites CPU, d'espace d'adressage et de taille de fichier
+  sont appliquees par processus et heritees par ses enfants. Le parent
+  termine le groupe de processus a la sortie. Les limites Linux ne constituent
+  pas un quota agrege ou une restriction de creation de processus.
+- Sur les autres plateformes, les traitements qui exigent ces limites sont
+  declares indisponibles. Les limites ne couvrent pas la memoire GPU ni les
+  droits d'acces aux fichiers et au reseau. Un service qui accepte des depots
+  hostiles a besoin de frontieres supplementaires au niveau de l'hote.
+
+### Interface du futur detecteur VehiDE
+
+Le protocole `DamageDetector` dans
+[specialists/image.py](vericlaim/specialists/image.py) expose `model_id`,
+`revision` et `predict(image) -> list[DamageDetection]`. L'orchestrateur
+recoit l'adaptateur avec `execute_plan(..., detector=...)`. L'image d'entree
+est un objet Pillow RGB, oriente selon EXIF, sans metadonnees, dont le plus long
+cote mesure au maximum 1 600 pixels. L'adaptateur applique ses transformations
+de modele et remappe ses boites vers cette image d'entree.
+
+Chaque resultat contient un label stable en minuscules, un score effectif du
+modele entre 0 et 1 et une boite `(x_min, y_min, x_max, y_max)` en pixels.
+L'origine est le coin superieur gauche. Les boites doivent etre dans l'image
+et de surface positive. Retournez au plus 100 resultats. Un resultat vide
+indique une inference sans detection retenue. Un modele indisponible leve
+`DetectorUnavailable`. Un resultat par image indique `completed` avec le nombre
+de detections, y compris zero, `inference_failed` ou `invalid_output`. Il
+conserve la revision connue sans produire de constat de dommage en cas d'echec.
+L'adaptateur fourni au processus de travail doit etre importable et
+serialisable avec `spawn`. Chargez les poids dans ce processus a partir d'une
+configuration legere. Ajustez `WorkerLimits` aux besoins d'inference mesures.
+Le modele et sa table de classes doivent etre
+versionnes avec les poids, leur empreinte, les transformations et les seuils.
+Le choix CPU ou GPU appartient a l'adaptateur, avec les dependances de
+l'entrainement separees de l'application.
 
 ## Travail demande aux equipes
 

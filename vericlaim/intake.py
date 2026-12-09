@@ -290,7 +290,16 @@ def normalize_claim(
         )
     except InputError as error:
         return IntakeResult(None, (*issues, error.issue), claim_id, form_ref)
-    return IntakeResult(claim, tuple(issues), claim_id, form_ref)
+    return IntakeResult(claim, tuple(issues), claim_id, form_ref, fixture_assets is not None)
+
+
+def dossier_root_for_manifest(manifest: Path, dossier_root: Path | None, official_fixtures: bool) -> Path:
+    if dossier_root is not None:
+        return dossier_root
+    manifest = Path(os.path.abspath(manifest))
+    if official_fixtures and manifest == PACK_MANIFEST:
+        return FIXTURE_ROOT
+    return manifest.parent
 
 
 def load_claims(
@@ -313,7 +322,7 @@ def load_claims(
                 raise InputError("invalid_fixture_input", "policies", "Use the repository policy registry in fixture mode.")
             if manifest == PACK_MANIFEST:
                 policy_registry = PACK_POLICIES
-        root = (dossier_root if dossier_root is not None else manifest.parent).resolve()
+        root = dossier_root_for_manifest(manifest, dossier_root, official_fixtures).resolve()
         if dossier_root is not None and not root.is_dir():
             raise InputError("invalid_input", "root", "The dossier root must be a directory.")
         document, source_ref = read_json(manifest, root, "manifest")

@@ -61,3 +61,4 @@ class IntakeResult:
     issues: tuple[Issue, ...] = ()
     claim_id: str | None = None
     form_ref: str | None = None
+    official_fixture: bool = False

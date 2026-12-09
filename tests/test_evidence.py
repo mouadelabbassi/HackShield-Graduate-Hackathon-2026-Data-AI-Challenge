@@ -194,3 +194,34 @@ def test_decision_snapshot_requires_claim_bound_provenance(decision_inputs, prob
             approved_facts={"ev-form-date": facts},
         )
     assert failure.value.code == "invalid_provenance"
+
+
+def test_decision_snapshot_preserves_svg_metadata_and_literal_confidence_semantics(store):
+    evidence = record("ev-svg-metadata")
+    locator = "damage.svg#/svg/title[1]"
+    digest = "f" * 64
+    claim_id = store["claim_id"]
+    evidence.update({
+        "source_ref": locator, "source_type": "image", "claim_id": claim_id,
+        "producer": "image", "extraction_method": "synthetic_svg_metadata",
+        "confidence_basis": "literal_observation", "attachment_sha256": digest,
+        "attributes": {"svg_title": "Synthetic illustration"},
+    })
+    store["evidences"] = [evidence]
+    source = EvidenceSource(claim_id, "image", "image", "synthetic_svg_metadata", "literal_observation", digest)
+    facts = ApprovedFacts(claim_id, locator, "image", evidence["attributes"])
+    approvals = {"ev-svg-metadata": facts}
+
+    payload = serialize_decision_store(store, claim_id=claim_id, sources={locator: source}, approved_facts=approvals)
+    projected, = json.loads(payload)["evidences"]
+
+    for field in ("producer", "extraction_method", "confidence_basis", "attachment_sha256", "confidence"):
+        assert projected[field] == evidence[field]
+    with pytest.raises(EvidenceError, match="metadata"):
+        serialize_decision_store(
+            store, claim_id=claim_id, sources={locator: EvidenceSource(claim_id, "image", "image")},
+            approved_facts=approvals,
+        )
+    evidence["producer"] = "document"
+    with pytest.raises(EvidenceError, match="producer"):
+        serialize_decision_store(store, claim_id=claim_id, sources={locator: source}, approved_facts=approvals)
