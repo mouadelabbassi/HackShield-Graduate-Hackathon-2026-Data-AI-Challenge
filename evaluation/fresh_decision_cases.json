@@ -1,0 +1,18 @@
+[
+  {"id":"holdout-01","outcome":"covered","fraud_risk":"low","description":"A bicycle struck the rear left door.","scope":"rear left door"},
+  {"id":"holdout-02","outcome":"covered","fraud_risk":"low","description":"Une camionnette a heurté l’aile avant droite.","scope":"aile avant droite"},
+  {"id":"holdout-03","outcome":"covered","fraud_risk":"low","description":"The collision damaged the rear bumper and the front left fender.","scope":"rear bumper and front left fender"},
+  {"id":"holdout-04","outcome":"covered","fraud_risk":"low","description":"Impact on the right door.","scope":"right door","items":[["replace right door",900],["interior detailing",300]],"eligible_cents":90000},
+  {"id":"holdout-05","outcome":"not_covered","fraud_risk":"unknown","description":"La panne du moteur est survenue sans collision.","event":"mechanical_failure","no_estimate":true},
+  {"id":"holdout-06","outcome":"not_covered","fraud_risk":"unknown","description":"A collision damaged the rear bumper.","date":"2026-10-02","no_estimate":true},
+  {"id":"holdout-07","outcome":"human_review","description":"أتلف الاصطدام الباب الأمامي الأيسر. The quote may cover different damage."},
+  {"id":"holdout-08","outcome":"human_review","description":"Le devis porte sur l’aile arrière droite. Il n’y a pas eu de heurt.","scope":"aile arrière droite"},
+  {"id":"holdout-09","outcome":"human_review","description":"A collision affected the right rear door. That panel had been bent since spring.","scope":"right rear door"},
+  {"id":"holdout-10","outcome":"human_review","description":"The engine failed without impact. Afterwards the van hit a gate.","event":"mechanical_failure","no_estimate":true},
+  {"id":"holdout-11","outcome":"human_review","description":"Impact to the left front fender and right rear door.","scope":"left rear door and right front fender"},
+  {"id":"holdout-12","outcome":"human_review","description":"Collision at the rear bumper.","scope":"rear bumper and four-wheel alignment"},
+  {"id":"holdout-13","outcome":"human_review","description":"An impact damaged the left front door.","documents":[["left front door",1200,"2026-07-15"],["left front door",1440,"2026-07-16"]]},
+  {"id":"holdout-14","outcome":"human_review","description":"Rear impact damaged the bumper.","scope":"bumper"},
+  {"id":"holdout-15","outcome":"human_review","description":"A collision damaged the left front door.","scope":"right rear bumper","quote_date":"2026-06-01","total":2600,"fraud_risk":"unknown"},
+  {"id":"holdout-16","outcome":"human_review","description":"A collision damaged the right door.","scope":"right door","items":[["replace right door",900],["interior detailing",200]]}
+]

@@ -1,0 +1,20 @@
+[
+  {"id":"boundary-first-day","outcome":"covered","date":"2026-04-01"},
+  {"id":"boundary-last-day","outcome":"covered","date":"2026-09-30"},
+  {"id":"french-matched-scope","outcome":"covered","description":"Choc sur la portière avant gauche.","scope":"Portière avant gauche"},
+  {"id":"deductible-exceeds-repair","outcome":"covered","amount":180,"total":180,"deductible":200},
+  {"id":"before-inception","outcome":"not_covered","date":"2026-03-31","no_estimate":true},
+  {"id":"after-expiration","outcome":"not_covered","date":"2026-10-01","no_estimate":true},
+  {"id":"french-mechanical-exclusion","outcome":"not_covered","event":"mechanical_failure","description":"Panne mécanique sans aucun choc.","no_estimate":true},
+  {"id":"known-coverage-absent","outcome":"not_covered","coverage":["third_party_liability"],"no_estimate":true},
+  {"id":"explicit-english-negation","outcome":"human_review","description":"No collision occurred. The left front door was already damaged."},
+  {"id":"explicit-french-negation","outcome":"human_review","description":"La collision n’a pas eu lieu. Portière avant gauche abîmée."},
+  {"id":"reported-prior-damage","outcome":"human_review","description":"Choc sur la portière avant gauche. Les dégâts sont préexistants."},
+  {"id":"conflicting-mechanical-narrative","outcome":"human_review","event":"mechanical_failure","description":"Engine failure without a collision. I hit a concrete barrier."},
+  {"id":"uncertain-cause","outcome":"human_review","description":"Choc sur la portière avant gauche. Cause inconnue."},
+  {"id":"unrelated-repair-panel","outcome":"human_review","scope":"right rear bumper"},
+  {"id":"unreadable-second-attachment","outcome":"human_review","corrupt_document":true},
+  {"id":"expiry-with-contradiction","outcome":"human_review","date":"2026-10-01","quote_date":"2026-09-28","amount":9500},
+  {"id":"unsupported-exclusion","outcome":"human_review","event":"mechanical_failure","description":"Mechanical failure without a collision.","no_estimate":true,"unapproved_exclusion":true},
+  {"id":"scope-link-unestablished","outcome":"human_review","description":"Collision while leaving the lot. Vehicle damaged."}
+]

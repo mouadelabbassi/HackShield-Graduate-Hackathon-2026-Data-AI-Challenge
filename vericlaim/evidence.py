@@ -9,20 +9,10 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError
 
+from .arbiter import METHODS as SPECIALIST_CONFIDENCE
+
 
 SCHEMA_PATH = Path(__file__).resolve().parent.parent / "contracts" / "evidence-store.schema.json"
-SPECIALIST_CONFIDENCE = {
-    "form_field": ("form", "form", "literal_observation"),
-    "txt_field": ("pdf", "document", "literal_observation"),
-    "pdf_text": ("pdf", "document", "literal_observation"),
-    "pdf_ocr": ("pdf", "document", "minimum_ocr_word_score"),
-    "synthetic_svg_metadata": ("image", "image", "literal_observation"),
-    "raster_preprocessing": ("image", "image", "literal_observation"),
-    "vehicle_detector": ("image", "image", "detector_score"),
-    "contract_clause": ("contract", "contract_rag", "literal_observation"),
-    "policy_registry_field": ("contract", "policy_registry", "literal_observation"),
-    "synthetic_policy_field": ("contract", "policy_registry", "literal_observation"),
-}
 
 
 class EvidenceError(ValueError):
@@ -151,6 +141,7 @@ def project_attributes(approved: dict, reported: dict) -> dict:
 def serialize_decision_store(
     store: dict, *, claim_id: str, sources: dict[str, EvidenceSource],
     approved_facts: dict[str, ApprovedFacts], config=None, trusted_reuse=None, trusted_contract=None,
+    trusted_document_failures=None,
 ) -> bytes:
     """Use source permissions and facts supplied by the coordinator, outside the specialist payload."""
     validate_evidence_store(store)
@@ -161,7 +152,11 @@ def serialize_decision_store(
         from .analysis import decision_sections, safe_decision_attributes, validate_analysis_store
         if trusted_contract is None:
             raise EvidenceError("invalid_provenance", "Analysis handoff requires the coordinator's trusted contract.")
-        validate_analysis_store(store, config=config, trusted_reuse=trusted_reuse, trusted_contract=trusted_contract)
+        comparison = validate_analysis_store(store, config=config, trusted_reuse=trusted_reuse,
+                                             trusted_contract=trusted_contract,
+                                             trusted_document_failures=trusted_document_failures)
+        sections = decision_sections(store, comparison)
+        opaque_claim_id = "claim:" + hashlib.sha256(claim_id.encode("utf-8")).hexdigest()
         if {row["evidence_id"] for row in store["evidences"]} != approved_facts.keys():
             raise EvidenceError("invalid_provenance", "Analysis handoff omitted or inserted evidence.")
     records = []
@@ -180,8 +175,13 @@ def serialize_decision_store(
             raise EvidenceError("invalid_provenance", "Evidence locator, claim, or producer is unauthorized.")
         attributes = facts.attributes
         if phase3:
+            if encode_evidence_json(attributes, sort_keys=True) != encode_evidence_json(record.get("attributes"), sort_keys=True):
+                raise EvidenceError("invalid_provenance", "Approved facts differ from the evidence record.")
             attributes = safe_decision_attributes(record, attributes)
-        if attributes or not phase3:
+            if source.producer == "policy_registry":
+                field = attributes["policy_field"]
+                attributes["policy_value"] = sections["contract"]["policy"][field]
+        else:
             attributes = project_attributes(attributes, record.get("attributes", {}))
         tags = {
             "extraction_method": source.extraction_method,
@@ -201,7 +201,7 @@ def serialize_decision_store(
         if source.attachment_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", source.attachment_sha256):
             raise EvidenceError("invalid_provenance", "Evidence attachment digest is invalid.")
         description = source.extraction_method or source.source_type
-        records.append({
+        projected = {
             "evidence_id": record["evidence_id"],
             "source_type": source.source_type,
             "source_ref": ("source:" + hashlib.sha256(source_ref.encode("utf-8")).hexdigest()) if phase3 else source_ref,
@@ -210,14 +210,19 @@ def serialize_decision_store(
             "attributes": attributes,
             "producer": source.producer,
             **{key: value for key, value in tags.items() if value is not None},
-        })
+        }
+        if phase3:
+            projected["claim_id"] = opaque_claim_id
+            if source.source_type == "contract":
+                projected["policy_edition_id"] = sections["contract"]["policy"]["edition_id"]
+        records.append(projected)
     projection = {
-        "claim_id": ("claim:" + hashlib.sha256(claim_id.encode("utf-8")).hexdigest()) if phase3 else claim_id,
+        "claim_id": opaque_claim_id if phase3 else claim_id,
         "domain": store["domain"],
         "evidences": records,
         "fraud": {"score": store["fraud"]["score"], "signals": []},
         "consistency": {"status": store["consistency"]["status"], "issues": []},
     }
     if phase3:
-        projection.update(decision_sections(store))
+        projection.update(sections)
     return encode_evidence_json(projection).encode("utf-8")

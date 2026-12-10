@@ -27,6 +27,8 @@ FIELD_NAMES = {
     "zone": "repair_scope",
     "repair area": "repair_scope",
     "damage area": "repair_scope",
+    "repair item": "repair_item",
+    "poste de reparation": "repair_item",
     "montant total ttc": "repair_total_eur",
     "total ttc": "repair_total_eur",
     "total": "repair_total_eur",
@@ -95,6 +97,11 @@ def observation_from_line(line: DocumentLine) -> Observation:
         raise ValueError("Expected a supported labeled field value.")
     if field == "repair_total_eur":
         value = parse_eur(value)
+    if field == "repair_item":
+        description, delimiter, amount = value.rpartition("|")
+        if not delimiter or not description.strip() or "|" in description:
+            raise ValueError("Expected one repair operation and an explicit EUR line total.")
+        value = f"{description.strip()} | {parse_eur(amount)}"
     if field == "estimate_date":
         if label == "date du devis" and re.fullmatch(r"[0-9]{2}/[0-9]{2}/[0-9]{4}", value):
             value = datetime.strptime(value, "%d/%m/%Y").date().isoformat()
@@ -108,13 +115,16 @@ def observation_from_line(line: DocumentLine) -> Observation:
 def retain_lines(lines, method: str, page: int | None, source: list, issues: list) -> None:
     for number, (text, confidence) in enumerate(lines, start=1):
         field, _, _ = line_field(text)
-        if field is None:
-            continue
         if page is None:
             locator = f"line={number}"
         else:
             line_kind = "ocr_line" if method == "pdf_ocr" else "line"
             locator = f"page={page}&{line_kind}={number}"
+        if field is None:
+            if re.search(r"\d[\d., ]*\s*(?:EUR\b|€)|(?:\bEUR|€)\s*[\d]", text, re.IGNORECASE):
+                issues.append(Issue("unparsed_repair_amount", locator,
+                                    "An explicit monetary line could not be reconciled to a repair field."))
+            continue
         if len(source) >= MAX_DOCUMENT_OBSERVATIONS:
             issues.append(Issue("extraction_failed", locator, "Document observation limit was reached."))
             return

@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .analysis import analyze_batch
 from .contracts import ContractError, ContractOptions, load_catalog
+from .decisions import report_decision
 from .fraud import load_fraud_config
 from .intake import dossier_root_for_manifest
 from .pipeline import execute_plan, prepare_claims
@@ -30,6 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--official-fixtures", action="store_true", help="Use the repository's trusted demo inputs.")
     parser.add_argument("--plan-only", action="store_true", help="Stop after Phase 1 intake and planning.")
     parser.add_argument("--evidence-only", action="store_true", help="Stop after Phase 2 specialist extraction.")
+    parser.add_argument("--analysis-only", action="store_true", help="Stop after Phase 3 validated analysis.")
     parser.add_argument("--ocr", action="store_true", help="Enable local OCR when Tesseract and PDFium are available.")
     parser.add_argument("--ocr-language", default="eng", help="Installed Tesseract language, for example fra+eng.")
     parser.add_argument("--contract-catalog", type=Path, help="Trusted catalog outside the upload root.")
@@ -76,6 +78,12 @@ def main(argv: list[str] | None = None) -> int:
                 fraud_config=fraud_config, semantic=semantic, catalog_invalid=catalog_invalid,
             )
             for result, analysis in zip(results, analyses):
-                result["analysis"] = asdict(analysis)
+                materialized = asdict(analysis)
+                materialized.pop("decision_snapshot")
+                materialized.pop("decision_authority")
+                result["analysis"] = materialized
+                if not args.analysis_only:
+                    result["decision"] = report_decision(analysis.decision_snapshot, analysis.validated_evidence_store,
+                                                         authority=analysis.decision_authority)
     print(json.dumps({"claims": results}, indent=2, default=encode_json))
     return 1 if any(plan.state == "invalid_input" for plan in plans) else 0

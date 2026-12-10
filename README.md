@@ -168,8 +168,8 @@ l'entrainement separees de l'application.
 ## Execution de la phase 3
 
 ```powershell
-python -m vericlaim data/sample-claim/claim.json --official-fixtures
-python -m vericlaim data/synthetic-dataset/claims.json --official-fixtures
+python -m vericlaim data/sample-claim/claim.json --official-fixtures --analysis-only
+python -m vericlaim data/synthetic-dataset/claims.json --official-fixtures --analysis-only
 python -m pytest
 ```
 
@@ -183,7 +183,8 @@ Le coordinateur recalcule les analyses et controle le catalogue et les preuves
 autorisees avant la projection. Les descriptions, les textes de clauses, les
 noms de fichiers et les reperes bruts restent dans le dossier d'audit. Le
 contexte garde des references opaques et les `evidence_id` pour relier chaque
-constat a sa source. Cette phase s'arrete avant l'arbitrage.
+constat a sa source. Utilisez `--analysis-only` pour arreter le flux apres ces
+controles.
 
 ### Contrats et recherche
 
@@ -272,6 +273,76 @@ contradictions, les pieces manquantes ou sans rapport et les observations
 incertaines, dont les devis concurrents. Les metadonnees SVG restent des illustrations.
 Les boites d'un detecteur sans zone explicite ne permettent pas de deduire
 le cote du vehicule.
+
+## Execution de la phase 4
+
+```powershell
+python -m vericlaim data/sample-claim/claim.json --official-fixtures
+python -m vericlaim data/synthetic-dataset/claims.json --official-fixtures
+python -m pytest -p no:cacheprovider -ra
+python evaluation/evaluate_decisions.py --runs 3
+```
+
+Le rapport `decision` renvoie `covered`, `not_covered` ou `human_review`. Il
+fournit les motifs, les clauses et leurs editions, les preuves citees, les
+contributions de risque et les elements qui restent a verifier. `route`
+indique `automatic`, `human_review` ou `fraud_review`. Le champ
+`decision_confidence` vaut `established` pour une decision automatique dont
+les premisses ont ete verifiees, `insufficient` lorsque les preuves imposent
+une revue, ou `unverified` apres un echec des controles ou du processus.
+Cette mesure categorielle est distincte des scores des modeles et des
+probabilites calibrees. Les clauses
+liees du catalogue portent `used_in_decision` si un motif les cite. Le banc
+d'evaluation verifie tous les identifiants de dossier a chaque execution et
+rapporte chaque execution des cas de developpement, des 18 cas publies, des
+22 cas d'audit et du nouveau jeu synthetique. Une repetition non deterministe
+ou une decision automatique sans soutien attendu fait echouer l'evaluation.
+Les etiquettes restent dans l'evaluateur. Le taux de soutien semantique
+combine les citations et les resultats attendus, y compris le sous-total
+quand il est annote. Le traitement fonctionne localement.
+
+Le coordinateur transmet une copie JSON immuable du contexte valide par
+l'entree standard d'un processus Python isole. Le processus travaille sur une
+structure en lecture seule. Il ne recoit aucun chemin vers les pieces ni
+texte libre. Le coordinateur verifie l'empreinte de l'analyse validee et
+de la projection complete avant le lancement. La lecture de la reponse est
+bornee a 64 Kio, le delai est de cinq secondes et un crochet d'audit bloque les ouvertures de fichiers et les
+interfaces reseau ordinaires apres le demarrage. Cette frontiere applique le
+principe de l'arbitre aveugle pour le code deterministe fourni. Elle ne
+constitue pas un bac a sable systeme pour du code natif ou des extensions.
+
+Le coordinateur recalcule la proposition admissible et verifie la propriete,
+la source, l'edition et les faits soutenant chaque citation. Une proposition
+invalide ou un processus indisponible entraine une revue humaine explicite.
+Les contradictions materielles passent en revue. Une exclusion valide peut
+s'appliquer meme si le risque reste inconnu. Le recit distingue affirmation,
+negation, incertitude, contradiction et dommage anterieur. Les regles de
+decision automatique couvrent des formulations reconnues en francais et en
+anglais. Les recits arabes ou mixtes restent prudents et passent en revue.
+Le rapprochement conserve la piece, le cote, la position, l'operation et le
+montant avec la preuve source. Un devis global doit porter sur la zone
+justifiee. Les devis mixtes utilisent des lignes `Repair item: operation |
+montant EUR` ou `Poste de reparation: operation | montant EUR`, dont la somme
+est rapprochee du total. La franchise s'applique au seul sous-total eligible.
+La recherche de similarite E5 reste separee de cette verification.
+
+```powershell
+python -m evaluation.narrative_semantics_benchmark --embedding-model "<repertoire local>"
+```
+
+Pour une edition operateur, `clause_decision_rules` associe les identifiants
+des clauses obligatoires aux regles executees ci-dessous. Verifiez la
+semantique de chaque clause et la version du contrat avant de l'approuver.
+Une clause peut rester citee dans l'analyse meme si sa semantique n'est pas
+prise en charge pour une decision automatique.
+
+| Type de clause | Regle executable |
+| --- | --- |
+| `collision_coverage` | `collision_within_policy_period` |
+| `mechanical_exclusion` | `mechanical_without_collision_exclusion` |
+| `evidence_requirement` | `incident_and_damage_evidence_required` |
+| `fraud_review` | `material_contradictions_require_review` |
+| `deductible` | `deductible_from_eligible_repair` |
 
 ## Travail demande aux equipes
 

@@ -37,6 +37,8 @@ def valid_document_field(key: str, value: object) -> bool:
         return False
     if key == "repair_total_eur":
         return re.fullmatch(r"(?:0|[1-9][0-9]{0,8})\.[0-9]{2}", value) is not None
+    if key == "repair_item":
+        return re.fullmatch(r"[^|]+ \| (?:0|[1-9][0-9]{0,8})\.[0-9]{2}", value) is not None
     if key == "estimate_date":
         try:
             return date.fromisoformat(value).isoformat() == value

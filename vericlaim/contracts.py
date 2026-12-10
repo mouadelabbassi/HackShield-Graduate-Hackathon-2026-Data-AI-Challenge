@@ -28,6 +28,13 @@ FIXTURE_TOPICS = {
     "C-01": "collision_coverage", "C-02": "mechanical_exclusion", "C-03": "evidence_requirement",
     "C-04": "fraud_review", "C-05": "deductible",
 }
+DECISION_RULES = {
+    "collision_coverage": "collision_within_policy_period",
+    "mechanical_exclusion": "mechanical_without_collision_exclusion",
+    "evidence_requirement": "incident_and_damage_evidence_required",
+    "fraud_review": "material_contradictions_require_review",
+    "deductible": "deductible_from_eligible_repair",
+}
 CLAUSE_HEADER = re.compile(r"^##\s+Clause\s+([A-Za-z0-9][A-Za-z0-9._-]{0,63})\s+-\s+(.{1,240})$")
 DIGEST = re.compile(r"[0-9a-f]{64}")
 MAX_CONTRACT_BYTES = 64 * 1024
@@ -45,6 +52,7 @@ class Clause:
     source_ref: str
     topic: str | None
     supplemental: bool = False
+    decision_rule: str | None = None
 
 
 @dataclass(frozen=True)
@@ -64,10 +72,15 @@ class ContractOptions:
 
 def read_corpus(
     root: Path, path: Path, topics: dict, expected_digest: str | None = None, supplemental: dict | None = None,
+    decision_rules: dict | None = None,
 ) -> Corpus:
     supplemental = supplemental or {}
+    decision_rules = decision_rules or {}
     if set(topics) & set(supplemental):
         raise ContractError("A clause cannot be both mandatory and supplemental.")
+    if any(key not in topics or rule != DECISION_RULES.get(topics[key]) or type(rule) is not str
+           for key, rule in decision_rules.items()):
+        raise ContractError("Decision rules require matching approved mandatory clauses.")
     with open_regular_file(root, path) as (file, _):
         raw = file.read(MAX_CONTRACT_BYTES + 1)
     if path.suffix.lower() != ".md" or len(raw) > MAX_CONTRACT_BYTES:
@@ -107,7 +120,8 @@ def read_corpus(
         if not body.strip() or len(body) > 4000:
             raise ContractError("A contract clause is empty or exceeds the supported length.")
         clauses.append(Clause(clause_id, title, body, f"{relative}#L{index + 1}-L{end}",
-                              topics.get(clause_id, supplemental.get(clause_id)), clause_id in supplemental))
+                              topics.get(clause_id, supplemental.get(clause_id)), clause_id in supplemental,
+                              decision_rules.get(clause_id)))
     annotated = set(topics) | set(supplemental)
     if not clauses or len(clauses) > 100 or not annotated <= {item.clause_id for item in clauses}:
         raise ContractError("Contract clause inventory does not match its catalog.")
@@ -116,7 +130,8 @@ def read_corpus(
 
 def fixture_corpus() -> Corpus:
     root = FIXTURE_ROOT.resolve()
-    return read_corpus(root, root / "synthetic-dataset/contracts/auto-policy-synthetic.md", FIXTURE_TOPICS)
+    return read_corpus(root, root / "synthetic-dataset/contracts/auto-policy-synthetic.md", FIXTURE_TOPICS,
+                       decision_rules={key: DECISION_RULES[topic] for key, topic in FIXTURE_TOPICS.items()})
 
 
 def load_catalog(path: Path, upload_root: Path) -> dict[tuple[str, str], Corpus]:
@@ -137,12 +152,14 @@ def load_catalog(path: Path, upload_root: Path) -> dict[tuple[str, str], Corpus]
             digest = entry["sha256"]
             topics = entry["clause_topics"]
             supplemental = entry.get("supplemental_clause_topics", {})
+            decision_rules = entry.get("clause_decision_rules", {})
             if (
                 any(type(value) is not str or not value.strip() or len(value) > 256
                     for value in (policy_id, version, reference, digest))
                 or DIGEST.fullmatch(digest) is None or not isinstance(topics, dict)
                 or not topics or not all(type(topic) is str and topic in TOPIC_QUERIES for topic in topics.values())
                 or not isinstance(supplemental, dict)
+                or not isinstance(decision_rules, dict)
                 or not all(type(topic) is str and topic in TOPIC_QUERIES for topic in supplemental.values())
             ):
                 raise ContractError("A policy binding is invalid or uses an unsupported topic.")
@@ -152,7 +169,7 @@ def load_catalog(path: Path, upload_root: Path) -> dict[tuple[str, str], Corpus]
             resolved = resolve_attachment(reference, root, root)
             if resolved.is_relative_to(upload_root):
                 raise ContractError("Contract files must be outside the upload root.")
-            catalog[key] = read_corpus(root, resolved, topics, digest, supplemental)
+            catalog[key] = read_corpus(root, resolved, topics, digest, supplemental, decision_rules)
         return catalog
     except ContractError:
         raise
@@ -190,6 +207,11 @@ def unresolved_policy_conditions(context: dict) -> list[str]:
 def clause_evidence_id(claim_id: str, source_ref: str, attributes: dict) -> str:
     identity = encode_evidence_json([claim_id, source_ref, attributes], sort_keys=True)
     return "ev-" + hashlib.sha256(identity.encode("utf-8")).hexdigest()
+
+
+def decision_policy_edition_id(policy: dict, contract_sha256: str | None) -> str:
+    binding = encode_evidence_json([policy, contract_sha256], sort_keys=True)
+    return hashlib.sha256(binding.encode("utf-8")).hexdigest()
 
 
 POLICY_FIELDS = ("coverage", "deductible_eur", "effective_from", "effective_to")
@@ -314,6 +336,7 @@ def contract_records(
             "topic": clause.topic, "policy_id": claim.policy_id, "policy_version": context["policy_version"],
             "contract_sha256": corpus.digest, "policy_source_ref": context["policy_source_ref"],
             "binding": "supplemental" if clause.supplemental else "mandatory",
+            "decision_rule": clause.decision_rule,
         }
         evidence_id = clause_evidence_id(claim.claim_id, clause.source_ref, attrs)
         records.append({

@@ -2,14 +2,18 @@ import hashlib
 import json
 import re
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import date, datetime
+from decimal import Decimal
 from urllib.parse import quote
 
-from .consistency import audit_consistency, compare_observations, contract_topics
+from .claim_semantics import interpret_narrative
+from .consistency import (
+    audit_consistency, compare_observations, contract_topics, normalize_incident_type,
+)
 from .contracts import (
-    COVERAGE_CODES, TOPIC_QUERIES, ContractOptions, clause_evidence_id, contract_records, fixture_corpus,
-    policy_evidence, unresolved_policy_conditions,
+    COVERAGE_CODES, DECISION_RULES, TOPIC_QUERIES, ContractOptions, clause_evidence_id, contract_records,
+    decision_policy_edition_id, fixture_corpus, policy_evidence, unresolved_policy_conditions,
 )
 from .evidence import (
     SPECIALIST_CONFIDENCE, ApprovedFacts, EvidenceError, EvidenceSource, encode_evidence_json,
@@ -21,11 +25,24 @@ from .specialists.form import form_fields
 
 
 @dataclass(frozen=True)
+class DecisionAuthority:
+    snapshot_sha256: str
+    audit_sha256: str
+
+
+def decision_authority(snapshot: bytes, store: dict) -> DecisionAuthority:
+    return DecisionAuthority(hashlib.sha256(snapshot).hexdigest(),
+                             hashlib.sha256(encode_evidence_json(store, sort_keys=True).encode()).hexdigest())
+
+
+@dataclass(frozen=True)
 class AnalysisExecution:
     status: str
     validated_evidence_store: dict | None = None
     issues: tuple[Issue, ...] = ()
     decision_context: dict | None = None
+    decision_snapshot: bytes | None = None
+    decision_authority: DecisionAuthority | None = None
 
 
 CONTRACT_STATUSES = {
@@ -123,8 +140,10 @@ def validate_contract(store: dict, comparison, records: list[dict]) -> None:
         if match["binding"] == "mandatory":
             if match["topic"] in mandatory or match["engine"] != "catalog_binding" or match["score"] is not None:
                 raise EvidenceError("invalid_analysis", "Mandatory binding is ambiguous or ranked.")
+            if attrs["decision_rule"] not in (None, DECISION_RULES[match["topic"]]):
+                raise EvidenceError("invalid_analysis", "Decision rule does not match the approved topic.")
             mandatory.add(match["topic"])
-        elif match["binding"] != "supplemental":
+        elif match["binding"] != "supplemental" or attrs["decision_rule"] is not None:
             raise EvidenceError("invalid_analysis", "Invalid clause binding type.")
         registered.add(match["evidence_id"])
     if registered != set(by_id) - set(expected_ids.values()):
@@ -171,7 +190,8 @@ def validate_reuse(comparison, entries: list[dict], trusted_reuse) -> None:
 
 def validate_analysis_store(
     store: dict, *, config: FraudConfig | None = None, trusted_reuse=None, trusted_contract=None,
-) -> None:
+    trusted_document_failures: int | None = None,
+):
     validate_evidence_store(store)
     config = config or FraudConfig()
     claim_id = store["claim_id"]
@@ -184,7 +204,12 @@ def validate_analysis_store(
             raise EvidenceError("invalid_provenance", "Contract evidence is outside the active dossier.")
         if trusted_contract is not None and (store["contract"], clauses) != trusted_contract:
             raise EvidenceError("invalid_provenance", "Contract output does not match the trusted edition.")
-        comparison = compare_observations(records, config)
+        failures = store.get("document_failures", 0)
+        if type(failures) is not int or failures < 0 or (
+            trusted_document_failures is not None and failures != trusted_document_failures
+        ):
+            raise EvidenceError("invalid_analysis", "Document failure status is inconsistent.")
+        comparison = compare_observations(records, config, failures)
         validate_contract(store, comparison, clauses)
         reuse = store["reuse_observations"]
         validate_reuse(comparison, reuse, trusted_reuse)
@@ -196,6 +221,7 @@ def validate_analysis_store(
             raise EvidenceError("invalid_analysis", "Fraud assessment is unsupported by the observations.")
         if store["consistency"] != audit_consistency(comparison, store["contract"], clauses, reuse):
             raise EvidenceError("invalid_analysis", "Consistency assessment is unsupported by the observations.")
+        return comparison
     except EvidenceError:
         raise
     except (AttributeError, KeyError, TypeError, ValueError, ArithmeticError) as error:
@@ -215,12 +241,25 @@ def safe_decision_attributes(record: dict, approved: dict) -> dict:
                 result[key] = value
         elif key == "declared_at" and type(value) is str and datetime.fromisoformat(value).isoformat() == value:
             result[key] = value
-        elif key == "incident_type" and value in ("collision", "mechanical_failure"):
-            result[key] = value
+        elif key == "incident_type" and record["source_type"] == "form":
+            result[key] = normalize_incident_type(value)
+        elif key == "incident_description" and record["source_type"] == "form":
+            interpretation = interpret_narrative(value, record["evidence_id"])
+            facts = asdict(interpretation)
+            facts["damage"] = list(facts["damage"])
+            result["narrative_interpretation"] = facts
+            result["narrative_event"] = ("collision" if interpretation.collision == "affirmed" else
+                                         "mechanical_failure" if interpretation.mechanical == "affirmed" else "unresolved")
+        elif key == "repair_item" and record["source_type"] == "pdf":
+            result["item_cents"] = int(Decimal(value.rsplit(" | ", 1)[1]) * 100)
+        elif key == "repair_scope" and record["source_type"] == "pdf":
+            result["has_repair_scope"] = True
         elif record["source_type"] == "contract" and key == "topic" and value in TOPIC_QUERIES:
             # Validation binds this enum to the independently resolved catalog entry.
             result[key] = value
         elif record["source_type"] == "contract" and key == "binding" and value in ("mandatory", "supplemental"):
+            result[key] = value
+        elif record["source_type"] == "contract" and key == "decision_rule" and value in DECISION_RULES.values():
             result[key] = value
         elif record["source_type"] == "contract" and key == "policy_field" and value in (
             "coverage", "deductible_eur", "effective_from", "effective_to",
@@ -235,7 +274,7 @@ def safe_decision_attributes(record: dict, approved: dict) -> dict:
     return result
 
 
-def decision_sections(store: dict) -> dict:
+def decision_sections(store: dict, comparison) -> dict:
     fraud = store["fraud"]
     audit = store["consistency"]
     contract = store["contract"]
@@ -245,12 +284,22 @@ def decision_sections(store: dict) -> dict:
         labels = [item.strip().casefold() for item in policy["coverage"]]
         coverage = [COVERAGE_CODES[item] for item in labels if item in COVERAGE_CODES]
         approved_policy = {
-            "edition_id": hashlib.sha256(encode_evidence_json(policy, sort_keys=True).encode("utf-8")).hexdigest(),
+            "edition_id": decision_policy_edition_id(policy, contract.get("contract_sha256")),
             "coverage": coverage, "unmapped_coverage_count": len(policy["coverage"]) - len(coverage),
             "deductible_eur": policy["deductible_eur"], "effective_from": policy["effective_from"],
             "effective_to": policy["effective_to"], "evidence_ids": contract["policy_evidence_ids"],
         }
     return {
+        "incident": {
+            "event": comparison.event,
+            "event_evidence_id": comparison.event_record["evidence_id"] if comparison.event_record else None,
+            "date_evidence_id": comparison.incident["evidence_id"] if comparison.incident else None,
+        },
+        "estimate_evidence_groups": [
+            [row["evidence_id"] for row in estimate.records] for estimate in comparison.relevant_documents
+            if estimate.digest in comparison.repair_proofs
+        ],
+        "repair_proofs": {digest: asdict(proof) for digest, proof in comparison.repair_proofs.items()},
         "contract": {
             "status": contract["status"], "applicability_status": contract["applicability_status"],
             "policy": approved_policy, "required_topics": contract["required_topics"],
@@ -285,17 +334,21 @@ def decision_sections(store: dict) -> dict:
 
 
 def decision_numeric_details(details: dict) -> dict:
-    numbers = {key: details[key] for key in ("days", "relevant_peer_count") if type(details.get(key)) is int}
+    numbers = {key: details[key] for key in ("days", "relevant_peer_count", "document_failures")
+               if type(details.get(key)) is int}
     numbers.update({
         key: details[key] for key in ("difference_eur", "declared_amount_eur", "repair_total_eur")
         if type(details.get(key)) is str and re.fullmatch(MONEY, details[key])
     })
+    if details.get("field") in {"estimate_date", "repair_total_eur"}:
+        numbers["field"] = details["field"]
     return numbers
 
 
-def prepare_decision_context(
+def prepare_decision_snapshot(
     store: dict, config: FraudConfig, reuse: list[dict], trusted_contract, grounded_records: list[dict],
-) -> dict:
+    *, trusted_document_failures: int | None = None,
+) -> bytes:
     claim_id = store["claim_id"]
     approved_records = [*grounded_records, *trusted_contract[1]]
     sources = {
@@ -307,10 +360,24 @@ def prepare_decision_context(
         row["evidence_id"]: ApprovedFacts(claim_id, row["source_ref"], row["producer"], row["attributes"])
         for row in approved_records
     }
-    return json.loads(serialize_decision_store(
+    return serialize_decision_store(
         store, claim_id=claim_id, sources=sources, approved_facts=approvals, config=config,
         trusted_reuse=reuse, trusted_contract=trusted_contract,
-    ))
+        trusted_document_failures=trusted_document_failures,
+    )
+
+
+def prepare_decision_context(store: dict, config: FraudConfig, reuse: list[dict], trusted_contract,
+                             grounded_records: list[dict]) -> dict:
+    return json.loads(prepare_decision_snapshot(store, config, reuse, trusted_contract, grounded_records))
+
+
+def document_failure_count(plan, execution) -> int:
+    failures = sum(len(stage.issues) for stage in execution.stages
+                   if stage.specialist == "document" and stage.status in {"partial", "failed"})
+    # Intake failures do not always retain the rejected attachment's modality.
+    return failures + sum(issue.field.startswith("attachments[") and issue.code != "duplicate_attachment"
+                          for issue in plan.issues)
 
 
 def analyze_batch(
@@ -320,6 +387,7 @@ def analyze_batch(
     config = fraud_config or FraudConfig()
     pairs = list(zip(plans, executions, strict=True))
     comparisons = {}
+    document_failures = {}
     for plan, execution in pairs:
         claim, draft = plan.claim, execution.evidence_store_draft
         if claim is None or draft is None:
@@ -329,7 +397,9 @@ def analyze_batch(
                 continue
             validate_specialist_records(draft["evidences"])
             if authorized_draft(draft["evidences"], plan):
-                comparisons[claim.claim_id] = compare_observations(draft["evidences"], config)
+                failures = document_failure_count(plan, execution)
+                comparisons[claim.claim_id] = compare_observations(draft["evidences"], config, failures)
+                document_failures[claim.claim_id] = failures
         except (EvidenceError, KeyError, TypeError, ValueError, ArithmeticError):
             continue
     fixtures = {plan.claim_id for plan in plans if plan.official_fixture}
@@ -365,13 +435,17 @@ def analyze_batch(
                 **draft, "evidences": [*draft["evidences"], *clauses],
                 "contract": contract, "fraud": score_fraud(comparison, reuse, config),
                 "consistency": audit_consistency(comparison, contract, clauses, reuse), "reuse_observations": reuse,
+                "document_failures": document_failures[claim.claim_id],
             }
-            decision = prepare_decision_context(store, config, reuse, trusted_contract, draft["evidences"])
+            snapshot = prepare_decision_snapshot(store, config, reuse, trusted_contract, draft["evidences"],
+                                                 trusted_document_failures=document_failures[claim.claim_id])
+            authority = decision_authority(snapshot, store)
         except (EvidenceError, AttributeError, KeyError, TypeError, ValueError, ArithmeticError) as error:
             code = error.code if isinstance(error, EvidenceError) else "analysis_failed"
             results.append(AnalysisExecution(
                 "invalid_output", issues=(Issue(code, "analysis", "Analysis inputs or output were invalid."),)
             ))
         else:
-            results.append(AnalysisExecution("validated", store, decision_context=decision))
+            results.append(AnalysisExecution("validated", store, decision_context=json.loads(snapshot),
+                                             decision_snapshot=snapshot, decision_authority=authority))
     return tuple(results)
