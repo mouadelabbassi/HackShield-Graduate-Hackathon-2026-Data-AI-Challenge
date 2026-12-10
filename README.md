@@ -82,8 +82,8 @@ La commande par defaut execute les specialistes dans l'ordre formulaire,
 document, image. Chaque piece est relue et son SHA-256 verifie avant extraction.
 
 ```powershell
-python -m vericlaim data/sample-claim/claim.json --official-fixtures
-python -m vericlaim data/synthetic-dataset/claims.json --official-fixtures
+python -m vericlaim data/sample-claim/claim.json --official-fixtures --evidence-only
+python -m vericlaim data/synthetic-dataset/claims.json --official-fixtures --evidence-only
 python -m pytest
 ```
 
@@ -164,6 +164,114 @@ Le modele et sa table de classes doivent etre
 versionnes avec les poids, leur empreinte, les transformations et les seuils.
 Le choix CPU ou GPU appartient a l'adaptateur, avec les dependances de
 l'entrainement separees de l'application.
+
+## Execution de la phase 3
+
+```powershell
+python -m vericlaim data/sample-claim/claim.json --official-fixtures
+python -m vericlaim data/synthetic-dataset/claims.json --official-fixtures
+python -m pytest
+```
+
+Le coordinateur conserve le brouillon de la phase 2 sous `execution`. Il
+compare les observations, consulte le contrat admissible, calcule les
+signaux de fraude et termine l'audit de coherence. La sortie
+`analysis.validated_evidence_store` respecte le schema officiel et conserve
+les clauses exactes, leurs versions, les sources et les preuves citees.
+`analysis.decision_context` est la projection structuree destinee a l'arbitre.
+Le coordinateur recalcule les analyses et controle le catalogue et les preuves
+autorisees avant la projection. Les descriptions, les textes de clauses, les
+noms de fichiers et les reperes bruts restent dans le dossier d'audit. Le
+contexte garde des references opaques et les `evidence_id` pour relier chaque
+constat a sa source. Cette phase s'arrete avant l'arbitrage.
+
+### Contrats et recherche
+
+Le mode officiel utilise le contrat fourni. Les polices synthetiques sans
+numero de version portent l'empreinte des conditions effectivement lues.
+Hors de ce mode, le registre fourni par l'operateur doit indiquer
+`policy_version`. L'option `--contract-catalog` accepte un JSON hors du
+repertoire de depot, comme le registre des polices. Chaque ligne autorisee
+lie la police et sa version a un fichier Markdown, son SHA-256 et les
+clauses annotees par l'operateur. Les chemins de documents sont relatifs au
+catalogue. Les clauses non annotees et les conflits entre clauses d'un meme
+type restent explicites. Le systeme ne tranche pas la preseance des avenants.
+
+```json
+{
+  "policies": [
+    {
+      "policy_id": "identifiant-du-registre",
+      "policy_version": "version-du-registre",
+      "contract_path": "conditions-auto.md",
+      "sha256": "<empreinte SHA-256 exacte du fichier>",
+      "clause_topics": {
+        "C-01": "collision_coverage",
+        "C-03": "evidence_requirement",
+        "C-05": "deductible"
+      },
+      "supplemental_clause_topics": {
+        "S-01": "collision_coverage"
+      }
+    }
+  ]
+}
+```
+
+Les types pris en charge sont `collision_coverage`, `mechanical_exclusion`,
+`evidence_requirement`, `fraud_review` et `deductible`. Le coordinateur lie
+chaque type obligatoire applicable a un identifiant unique de la bonne edition,
+sans score de recherche. Le registre fournit des preuves distinctes pour les
+dates d'effet, la couverture et le montant exact de la franchise. Une edition
+absente, une exigence sans liaison, des liaisons concurrentes ou des conditions
+non prises en charge donnent une applicabilite non resolue.
+
+`--retrieval-engine auto` privilegie E5 multilingue pour les passages
+supplementaires approuves si le modele verifie est disponible, avec repli
+sur BM25. `lexical` impose BM25 et `hybrid` combine les rangs. Le filtrage,
+le seuil E5 et la limite de trois resultats s'appliquent a la recherche
+supplementaire. Les scores de classement restent distincts de la confiance
+de lecture et de l'applicabilite du contrat.
+
+Installez `.[semantic]` pour le candidat semantique. Placez
+`tokenizer.json` et `onnx/model_quantized.onnx` dans un repertoire local
+hors Git avec les noms `tokenizer.json` et `model_quantized.onnx`. La revision
+et les empreintes sont verifiees par le code. Les vecteurs sont calcules
+localement et les dossiers ne sont pas transmis a un service externe.
+[Revision du modele E5 quantifie](https://huggingface.co/Xenova/multilingual-e5-small/tree/761b726dd34fb83930e26aab4e9ac3899aa1fa78)
+
+```powershell
+python -m vericlaim.retrieval_benchmark --embedding-model "<repertoire local>"
+python -m vericlaim.retrieval_benchmark
+```
+
+Le banc [hors developpement](evaluation/heldout_contract_queries.json) comporte
+18 requetes, six cas sans passage supplementaire pertinent et trois editions
+francaises. Il mesure les liaisons obligatoires, les abstentions attendues,
+le rappel, le MRR, les faux resultats et la latence. Il evalue les requetes
+annotees et les gabarits de production avec les memes filtres d'edition, de
+type et de classement. Les annotations sont redigees pour cette evaluation
+et la petite taille limite la generalisation. Le jeu de developpement initial
+reste disponible via `--queries evaluation/contract_queries.json`.
+
+### Fraude et coherence
+
+Les poids et seuils sont lisibles dans `vericlaim/fraud.py` et configurables
+avec un JSON de confiance fourni par `--fraud-config`. L'audit du score
+detaille les dimensions evaluees et non evaluees, les poids, les contributions
+et les references. Le schema officiel exige un total numerique des signaux.
+Le contexte de decision expose `score: null` quand le risque demeure inconnu.
+Les points evalues restent des indicateurs regles, sans probabilite calibree.
+
+La reutilisation potentielle compare les SHA-256 des documents verifies dans
+le lot courant. Les fichiers partages entre dossiers synthetiques et les
+empreintes identiques non corroborees produisent des avis sans points. La
+ponderation exige des devis pertinents et des dates distinctes corroborees
+par des pieces separees dans les deux dossiers. L'audit distingue les
+contradictions, les pieces manquantes ou sans rapport et les observations
+incertaines, dont les devis concurrents. Les metadonnees SVG restent des illustrations.
+Les boites d'un detecteur sans zone explicite ne permettent pas de deduire
+le cote du vehicule.
 
 ## Travail demande aux equipes
 

@@ -1,3 +1,4 @@
+import hashlib
 import json
 import re
 from copy import deepcopy
@@ -18,6 +19,9 @@ SPECIALIST_CONFIDENCE = {
     "synthetic_svg_metadata": ("image", "image", "literal_observation"),
     "raster_preprocessing": ("image", "image", "literal_observation"),
     "vehicle_detector": ("image", "image", "detector_score"),
+    "contract_clause": ("contract", "contract_rag", "literal_observation"),
+    "policy_registry_field": ("contract", "policy_registry", "literal_observation"),
+    "synthetic_policy_field": ("contract", "policy_registry", "literal_observation"),
 }
 
 
@@ -146,16 +150,27 @@ def project_attributes(approved: dict, reported: dict) -> dict:
 
 def serialize_decision_store(
     store: dict, *, claim_id: str, sources: dict[str, EvidenceSource],
-    approved_facts: dict[str, ApprovedFacts],
+    approved_facts: dict[str, ApprovedFacts], config=None, trusted_reuse=None, trusted_contract=None,
 ) -> bytes:
     """Use source permissions and facts supplied by the coordinator, outside the specialist payload."""
     validate_evidence_store(store)
     if store["claim_id"] != claim_id or not store["evidences"]:
         raise EvidenceError("invalid_provenance", "Expected evidence for the active claim.")
+    phase3 = "contract" in store or "assessment_status" in store["fraud"]
+    if phase3:
+        from .analysis import decision_sections, safe_decision_attributes, validate_analysis_store
+        if trusted_contract is None:
+            raise EvidenceError("invalid_provenance", "Analysis handoff requires the coordinator's trusted contract.")
+        validate_analysis_store(store, config=config, trusted_reuse=trusted_reuse, trusted_contract=trusted_contract)
+        if {row["evidence_id"] for row in store["evidences"]} != approved_facts.keys():
+            raise EvidenceError("invalid_provenance", "Analysis handoff omitted or inserted evidence.")
     records = []
     for record in store["evidences"]:
         source_ref = record.get("source_ref")
-        source = sources.get(source_ref) if source_ref and source_ref.strip() else None
+        source = None
+        if source_ref and source_ref.strip():
+            source = sources.get(record["evidence_id"]) if phase3 else None
+            source = source or sources.get(source_ref)
         facts = approved_facts.get(record["evidence_id"])
         if (
             source is None or source.claim_id != claim_id or source.source_type != record["source_type"]
@@ -163,7 +178,11 @@ def serialize_decision_store(
             or facts.producer != source.producer
         ):
             raise EvidenceError("invalid_provenance", "Evidence locator, claim, or producer is unauthorized.")
-        attributes = project_attributes(facts.attributes, record.get("attributes", {}))
+        attributes = facts.attributes
+        if phase3:
+            attributes = safe_decision_attributes(record, attributes)
+        if attributes or not phase3:
+            attributes = project_attributes(attributes, record.get("attributes", {}))
         tags = {
             "extraction_method": source.extraction_method,
             "confidence_basis": source.confidence_basis,
@@ -185,7 +204,7 @@ def serialize_decision_store(
         records.append({
             "evidence_id": record["evidence_id"],
             "source_type": source.source_type,
-            "source_ref": source_ref,
+            "source_ref": ("source:" + hashlib.sha256(source_ref.encode("utf-8")).hexdigest()) if phase3 else source_ref,
             "claim": f"Validated {description.replace('_', ' ')} observation.",
             "confidence": record["confidence"],
             "attributes": attributes,
@@ -193,10 +212,12 @@ def serialize_decision_store(
             **{key: value for key, value in tags.items() if value is not None},
         })
     projection = {
-        "claim_id": claim_id,
+        "claim_id": ("claim:" + hashlib.sha256(claim_id.encode("utf-8")).hexdigest()) if phase3 else claim_id,
         "domain": store["domain"],
         "evidences": records,
         "fraud": {"score": store["fraud"]["score"], "signals": []},
         "consistency": {"status": store["consistency"]["status"], "issues": []},
     }
+    if phase3:
+        projection.update(decision_sections(store))
     return encode_evidence_json(projection).encode("utf-8")

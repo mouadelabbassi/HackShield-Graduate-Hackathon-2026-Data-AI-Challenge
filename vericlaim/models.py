@@ -30,6 +30,7 @@ class Policy:
     product: str | None
     effective_from: date | None
     effective_to: date | None
+    policy_version: str | None = None
 
 
 @dataclass(frozen=True)

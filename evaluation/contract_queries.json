@@ -1,0 +1,19 @@
+[
+  {"query": "Which dates must an incident fall between for collision coverage?", "relevant": ["C-01"]},
+  {"query": "A bumper impact took place during the policy term. Which grant applies?", "relevant": ["C-01"]},
+  {"query": "Un choc automobile est-il garanti pendant la période de validité de la police ?", "relevant": ["C-01"]},
+  {"query": "An engine failure occurred without an insured collision. What is excluded?", "relevant": ["C-02"]},
+  {"query": "Does a standalone breakdown count as insured damage?", "relevant": ["C-02"]},
+  {"query": "Une panne de boîte de vitesses sans accident est-elle exclue ?", "relevant": ["C-02"]},
+  {"query": "What happens when evidence of the reported damage is missing?", "relevant": ["C-03"]},
+  {"query": "A claimant cannot substantiate the scene or supply any pictures. Is manual assessment called for?", "relevant": ["C-03"]},
+  {"query": "Le dossier est incomplet, sans justificatif du dommage. Que faire ?", "relevant": ["C-03"]},
+  {"query": "Where do contradictions between the incident date and the repair estimate call for investigation?", "relevant": ["C-04"]},
+  {"query": "The chronology, narrative and garage quote disagree. Can that establish deception?", "relevant": ["C-04"]},
+  {"query": "Deux pièces donnent des dates et des montants incompatibles. Quelle clause encadre le signalement de fraude ?", "relevant": ["C-04"]},
+  {"query": "How is the deductible applied to the eligible repair amount?", "relevant": ["C-05"]},
+  {"query": "Which provision describes the portion of an accepted bill the driver bears?", "relevant": ["C-05"]},
+  {"query": "Quel montant de franchise faut-il déduire des réparations prises en charge ?", "relevant": ["C-05"]},
+  {"query": "For a covered collision, identify the rule that sets the incident-date requirements and the deductible deduction.", "relevant": ["C-01", "C-05"]},
+  {"query": "Le dossier ne contient aucune preuve et des pièces se contredisent. Quelles règles d'examen s'appliquent ?", "relevant": ["C-03", "C-04"]}
+]

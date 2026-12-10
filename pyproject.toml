@@ -16,6 +16,7 @@ dependencies = [
 [project.optional-dependencies]
 test = ["pytest>=8,<10"]
 ocr = ["pypdfium2>=5,<6"]
+semantic = ["numpy>=1.26,<3", "onnxruntime>=1.20,<2", "tokenizers>=0.21,<1"]
 
 [tool.setuptools]
 packages = ["vericlaim", "vericlaim.specialists", "contracts"]

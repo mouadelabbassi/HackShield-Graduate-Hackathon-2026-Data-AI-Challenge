@@ -146,6 +146,7 @@ def parse_policy(data: dict, source: str, source_ref: str, field: str) -> Policy
         product=optional_text(data.get("product"), f"{field}.product"),
         effective_from=effective_from,
         effective_to=effective_to,
+        policy_version=optional_text(data.get("policy_version"), f"{field}.policy_version"),
     )
 
 
@@ -180,7 +181,7 @@ def select_policy(
         declared_coverage = {COVERAGE_ALIASES.get(name, name) for name in declared_labels}
         verified_coverage = {name.strip().casefold() for name in verified.coverage}
         changed_terms = declared_coverage != verified_coverage or declared.deductible_eur != verified.deductible_eur
-        for term in ("effective_from", "effective_to", "product"):
+        for term in ("effective_from", "effective_to", "product", "policy_version"):
             stated = getattr(declared, term)
             trusted = getattr(verified, term)
             if stated is not None and trusted is not None and stated != trusted:
