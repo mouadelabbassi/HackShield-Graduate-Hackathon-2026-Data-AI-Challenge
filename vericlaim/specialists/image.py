@@ -16,6 +16,7 @@ MAX_IMAGE_PIXELS = 20_000_000
 MAX_DETECTOR_EDGE = 1600
 MAX_SVG_BYTES = 1024 * 1024
 MAX_DETECTIONS = 100
+MAX_MASK_POINTS = 64
 SVG_NS = "{http://www.w3.org/2000/svg}"
 RASTER_FORMATS = {"image/jpeg": "JPEG", "image/png": "PNG"}
 MODEL_LABEL = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}")
@@ -27,6 +28,7 @@ class DamageDetection:
     label: str
     score: float
     box_xyxy: tuple[float, float, float, float]
+    polygon_xy: tuple[tuple[float, float], ...] = ()
 
 
 class DamageDetector(Protocol):
@@ -37,6 +39,10 @@ class DamageDetector(Protocol):
 
 
 class DetectorUnavailable(RuntimeError):
+    pass
+
+
+class DetectorInvalidOutput(ValueError):
     pass
 
 
@@ -125,7 +131,12 @@ def valid_detection(item: DamageDetection, width: int, height: int) -> bool:
     ):
         return False
     left, top, right, bottom = item.box_xyxy
-    return 0 <= left < right <= width and 0 <= top < bottom <= height
+    return (0 <= left < right <= width and 0 <= top < bottom <= height
+            and isinstance(item.polygon_xy, (list, tuple))
+            and (not item.polygon_xy or 3 <= len(item.polygon_xy) <= MAX_MASK_POINTS)
+            and all(isinstance(point, (list, tuple)) and len(point) == 2
+                    and all(type(value) in (float, int) for value in point)
+                    and 0 <= point[0] <= width and 0 <= point[1] <= height for point in item.polygon_xy))
 
 
 def detector_observations(results, model_id: str, revision: str, width: int, height: int) -> tuple[Observation, ...]:
@@ -133,12 +144,14 @@ def detector_observations(results, model_id: str, revision: str, width: int, hei
         raise ValueError("Invalid detector result shape or count.")
     if any(not valid_detection(item, width, height) for item in results):
         raise ValueError("Invalid detector observation.")
-    ordered = sorted(results, key=lambda item: (-item.score, item.label, tuple(item.box_xyxy)))
+    ordered = sorted(results, key=lambda item: (-item.score, item.label, tuple(item.box_xyxy),
+                                                tuple(map(tuple, item.polygon_xy))))
     return tuple(
         Observation(
             f"region={index}", "vehicle_detector",
             {"damage_label": item.label, "box_xyxy": list(item.box_xyxy), "model_id": model_id,
-             "model_revision": revision, "image_width": width, "image_height": height},
+             "model_revision": revision, "image_width": width, "image_height": height,
+             **({"polygon_xy": [list(point) for point in item.polygon_xy]} if item.polygon_xy else {})},
             item.score,
         )
         for index, item in enumerate(ordered, start=1)
@@ -163,6 +176,9 @@ def run_detector(image: Image.Image, detector: DamageDetector | None) -> tuple:
     except DetectorUnavailable:
         issue = Issue("model_unavailable", "image", "Vehicle-damage detector is unavailable.")
         return (), InferenceRun("unavailable", model_id=model_id, revision=revision), (issue,)
+    except DetectorInvalidOutput:
+        issue = Issue("invalid_specialist_output", "image", "Detector returned invalid predictions.")
+        return (), InferenceRun("invalid_output", model_id=model_id, revision=revision), (issue,)
     except Exception:
         issue = Issue("extraction_failed", "image", "Vehicle-damage inference failed.")
         return (), InferenceRun("inference_failed", model_id=model_id, revision=revision), (issue,)

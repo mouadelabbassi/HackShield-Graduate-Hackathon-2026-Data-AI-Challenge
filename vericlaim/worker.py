@@ -15,6 +15,7 @@ class WorkerLimits:
     cpu_seconds: int = 15
     memory_bytes: int = 768 * 1024 * 1024
     output_bytes: int = 256 * 1024
+    file_bytes: int = 16 * 1024 * 1024
 
 
 class WorkerError(RuntimeError):
@@ -31,8 +32,7 @@ def apply_linux_limits(limits: WorkerLimits, session_ready) -> None:
     resource.setrlimit(resource.RLIMIT_AS, (limits.memory_bytes, limits.memory_bytes))
     resource.setrlimit(resource.RLIMIT_CPU, (limits.cpu_seconds, limits.cpu_seconds))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
-    scratch_limit = 16 * 1024 * 1024
-    resource.setrlimit(resource.RLIMIT_FSIZE, (scratch_limit, scratch_limit))
+    resource.setrlimit(resource.RLIMIT_FSIZE, (limits.file_bytes, limits.file_bytes))
 
 
 def worker_main(target, arguments, limits, admitted, session_ready, output, size) -> None:
@@ -72,6 +72,7 @@ def run_worker(target, *arguments, limits: WorkerLimits = WorkerLimits()):
         not math.isfinite(limits.wall_seconds) or limits.wall_seconds <= 0
         or limits.cpu_seconds <= 0 or limits.memory_bytes <= 0
         or not 1 <= limits.output_bytes <= 1024 * 1024
+        or not 1 <= limits.file_bytes <= 512 * 1024 * 1024
     ):
         raise WorkerError("worker_unavailable", "Invalid worker limits.")
     context = multiprocessing.get_context("spawn")

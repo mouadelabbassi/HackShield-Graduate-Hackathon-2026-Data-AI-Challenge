@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F4F6FB">
+  <title>VeriClaim · Claims workspace</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <a class="brand" href="#dashboard" aria-label="VeriClaim overview">
+        <span class="brand-mark" aria-hidden="true"></span><span class="brand-name">VeriClaim<small>Claims assurance</small></span>
+      </a>
+      <nav class="navigation" aria-label="Workspace">
+        <span class="nav-group">Workspace</span>
+        <a href="#dashboard" data-nav="dashboard" data-icon="grid"><span>Overview</span></a>
+        <a href="#submit" data-nav="submit" data-icon="plus-circle"><span>Submit a claim</span></a>
+        <a href="#review" data-nav="review" data-icon="inbox"><span>Review queue</span><b id="queue-count"></b></a>
+        <span class="nav-group">Reporting</span>
+        <a href="#evaluation" data-nav="evaluation" data-icon="bar-chart"><span>Evaluation</span></a>
+      </nav>
+      <div class="sidebar-foot"><span class="status-dot"></span><div>Local demonstration<small>Authorized test data only</small></div></div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="masthead">
+          <a class="masthead-brand" href="#dashboard" aria-label="VeriClaim overview"><span class="brand-mark" aria-hidden="true"></span><strong>VeriClaim</strong></a>
+          <nav id="breadcrumb" aria-label="Breadcrumb">Claims workspace</nav>
+        </div>
+        <div class="top-tools">
+          <button type="button" id="claim-search" class="search-button" aria-haspopup="dialog" aria-label="Search claims"></button>
+          <button type="button" id="theme-toggle" class="icon-button" aria-label="Change color theme"></button>
+          <span class="environment"><span class="status-dot"></span>Local workspace</span>
+          <span class="avatar" title="Local reviewer" aria-label="Local reviewer">VR</span>
+        </div>
+      </header>
+      <main id="content" class="content" tabindex="-1" aria-busy="true"><p role="status">Loading the claims workspace…</p></main>
+      <footer class="local-foot">Local demonstration · Authorized test data only</footer>
+    </div>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite"></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <noscript>Enable JavaScript to use the local VeriClaim demonstration.</noscript>
+</body>
+</html>

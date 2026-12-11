@@ -3,6 +3,7 @@ import time
 from dataclasses import replace
 from io import BytesIO
 from pathlib import Path
+from threading import Barrier
 
 import pytest
 from PIL import Image
@@ -111,6 +112,47 @@ def test_untrusted_text_is_preserved_as_data_and_leaves_other_stages_scheduled(t
     assert "decision" not in result.evidence_store_draft
     assert stage(result, "image").status == "partial"
     assert stage(result, "image").issues[0].code == "model_unavailable"
+
+
+def test_parallel_specialists_overlap_and_merge_in_the_same_order_as_sequential(tmp_path, monkeypatch):
+    from vericlaim import pipeline
+
+    (tmp_path / "estimate.txt").write_text("Total: 275 EUR", encoding="utf-8")
+    image_file(tmp_path / "car.png")
+    plan = dossier(tmp_path, ["estimate.txt", "car.png"])
+    sequential = execute_plan(plan, tmp_path, specialist_workers=1)
+    barrier = Barrier(2, timeout=3)
+    original = pipeline.execute_specialist
+
+    def execute(*args, **kwargs):
+        if args[2].specialist in {"document", "image"}:
+            barrier.wait()
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(pipeline, "execute_specialist", execute)
+    assert execute_plan(plan, tmp_path, specialist_workers=2) == sequential
+    with pytest.raises(ValueError, match="three"):
+        execute_plan(plan, tmp_path, specialist_workers=4)
+
+
+def test_unexpected_parallel_stage_failure_does_not_affect_other_evidence(tmp_path, monkeypatch):
+    from vericlaim import pipeline
+
+    (tmp_path / "estimate.txt").write_text("Total: 275 EUR", encoding="utf-8")
+    image_file(tmp_path / "car.png")
+    plan = dossier(tmp_path, ["estimate.txt", "car.png"])
+    original = pipeline.execute_specialist
+
+    def execute(*args, **kwargs):
+        if args[2].specialist == "document":
+            raise RuntimeError("specialist crashed")
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(pipeline, "execute_specialist", execute)
+    result = execute_plan(plan, tmp_path, specialist_workers=2)
+    assert stage(result, "document").issues[0].code == "extraction_failed"
+    assert stage(result, "image").issues[0].code == "model_unavailable"
+    assert {row["producer"] for row in records(result)} == {"form", "image"}
 
 
 @pytest.mark.parametrize(("replacement", "code"), [

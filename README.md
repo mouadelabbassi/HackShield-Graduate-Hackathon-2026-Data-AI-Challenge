@@ -344,6 +344,87 @@ prise en charge pour une decision automatique.
 | `fraud_review` | `material_contradictions_require_review` |
 | `deductible` | `deductible_from_eligible_repair` |
 
+## Demonstration locale VeriClaim
+
+Depuis ce depot, lancez le tableau de bord avec les dependances Python du
+prototype. Les cinq dossiers officiels sont executes au premier demarrage.
+
+```powershell
+python -m vericlaim.demo --state .vericlaim-demo/final --evaluation results/evaluation.json --specialist-workers 2
+```
+
+Ouvrez `http://127.0.0.1:8765`. Le portail accepte les dossiers de test
+autorises uniquement. Les preuves, les decisions et les erreurs proviennent
+du meme flux que le CLI. La soumission locale utilise une edition synthetique
+verifiee. Le stockage SQLite et les pieces restent dans `.vericlaim-demo/`,
+ou le repertoire donne par `--state`. Pour rejouer les cas depuis le debut,
+utilisez un nouveau repertoire d'etat. Une revue ajoute un resultat justifie
+a l'historique et conserve la proposition automatique. Le rapport JSON
+telechargeable contient les deux, les preuves structurees, les references
+de source, les clauses et les contributions du score. Les PDF peuvent etre inspectes via leurs
+champs extraits et le fichier original. L'aperçu integre depend du navigateur.
+
+Le serveur ecoute exclusivement sur `127.0.0.1`. Les mutations demandent une
+origine identique et un jeton de session. Les fichiers sont bornes et leur
+empreinte est reverifiee avant chaque lecture de source. Cet outil de
+demonstration suppose un poste local de confiance et un seul operateur. Il
+ne fournit pas l'authentification requise pour un service d'envoi public.
+
+L'evaluation affiche les mesures du fichier `vericlaim/web/evaluation.json`.
+`--evaluation` accepte aussi une sortie JSON du banc de tests existant.
+`--compute-eur-hour` permet d'estimer un cout de calcul a partir du temps
+observe. Le tableau affiche les plafonds des processus et la taille reelle
+du journal local. Les mesures de memoire et de GPU du modele doivent etre
+fournies lors de sa validation sur une machine d'inference. Le mode
+`--specialist-workers 1` plafonne le traitement a un specialiste a la fois.
+Le mode par defaut autorise deux specialistes par dossier, avec fusion
+des preuves dans l'ordre forme, document, image. Les dossiers restent en serie.
+
+### Modele de segmentation YOLO
+
+L'option `vision` installe l'environnement d'inference Ultralytics. Utilisez
+la version de Python et de PyTorch validee avec le modele, dont le CPU doit
+rester une option. Le bundle appartient a l'operateur et reste hors du depot
+et des repertoires d'envoi. Chargez uniquement un checkpoint `.pt` de confiance.
+L'empreinte epingle les octets et l'origine du bundle doit rester controlee.
+
+```powershell
+python -m pip install -e ".[vision]"
+python -m vericlaim.demo --model-manifest "C:/models/vehide/manifest.json" --model-sha256 "<SHA-256 approuve>" --device cpu
+```
+
+Le manifeste JSON declare `task: segment`, `model_id`, `revision` et
+`artifacts`. Chaque entree d'artefact porte `file` et `sha256` et reste dans
+le meme repertoire. `checkpoint` pointe vers les poids `.pt`. `classes`
+contient une liste ordonnee de `{source, label}`. `source` correspond a la
+classe du checkpoint et `label` est le nom canonique normalise. Le fichier
+`preprocessing` contient `{"input":"exif_rgb","resize":"ultralytics_letterbox"}`.
+`inference` fournit `image_size`, `confidence`, `iou`, `max_detections` et
+`masks`. Pour un export Kaggle, `confidence` est le seuil de collecte et
+`class_thresholds` conserve les seuils par classe appliques apres NMS.
+Le fichier `evaluation` facultatif contient `split`, `images` et
+`metrics` mesures. Le processus verifie les artefacts et charge une copie
+privee du checkpoint verifie. `--device 0` choisit le premier GPU disponible.
+
+Pour valider le vrai modele, executez le CLI sur un dossier de test avec
+un PNG ou JPEG autorise, puis examinez `execution.stages[].inferences`.
+
+```powershell
+python -m vericlaim "C:/test-dossier/claim.json" --evidence-only --model-manifest "C:/models/vehide/manifest.json" --model-sha256 "<SHA-256 approuve>" --device cpu
+```
+
+Les boites et contours utilisent les pixels de l'image RGB orientee et
+redimensionnee par le specialiste. Les contours sont limites a 64 points
+par detection. Le rapport distingue une inference vide, un modele
+indisponible, une sortie invalide et un echec d'inference. Les detections
+appuient les autres preuves. Une inference vide signifie qu'aucune detection
+n'a passe les seuils configures. Les SVG officiels restent des illustrations.
+
+Le [guide final](FINAL_VERIFICATION.md) donne la commande de conversion
+de l'export Kaggle, le protocole de verification du premier checkpoint,
+le parcours de demonstration et la liste de rendu. Les chiffres de
+[results](results/README.md) portent sur le prototype synthetique.
+
 ## Travail demande aux equipes
 
 Construire un prototype qui transforme un dossier de sinistre automobile en decision exploitable et verifiable.

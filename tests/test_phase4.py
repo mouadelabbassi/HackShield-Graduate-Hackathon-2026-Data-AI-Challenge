@@ -2,6 +2,7 @@ import hashlib
 import json
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -119,6 +120,53 @@ def test_unresolved_policy_dates_report_only_relevant_clause():
     assert result["contract_status"]["policy_condition_issues"] == ("missing_effective_dates",)
     assert "contract_applicability_unresolved" in result["review_reasons"]
     assert "C-01" in used_clauses(result) and "C-05" not in used_clauses(result)
+
+
+@pytest.mark.parametrize(("description", "finding"), [
+    ("No collision occurred on the left front fender and left front door.", "event_narrative_conflict"),
+    ("The left front fender and left front door were not damaged in the collision.", "incident_damage_denied"),
+    ("Aucun choc ne s'est produit contre l'aile avant gauche et la portière avant gauche.", "event_narrative_conflict"),
+    ("La collision n'a abîmé ni l'aile avant gauche ni la portière avant gauche.", "incident_damage_denied"),
+    ("If there was an impact on the left front fender and left front door, both might need repair.",
+     "event_narrative_uncertain"),
+    ("Impact on the left front fender and left front door?", "event_narrative_uncertain"),
+    ("A collision occurred. The front left door had been damaged prior to the incident.",
+     "preexisting_damage_reported"),
+    ("A van hit a post and my left front door has a scratch.", "event_narrative_uncertain"),
+    ("A van hit the left front fender and my left front door has an old scrape.", "preexisting_damage_reported"),
+    ("The repair estimate mentions a collision on the left front fender and left front door.",
+     "event_narrative_uncertain"),
+    ("Le devis indique un choc contre l'aile avant gauche et la portière avant gauche.",
+     "event_narrative_uncertain"),
+    ("Choc contre la portière avant gauche. لم يقع حادث.", "event_narrative_uncertain"),
+])
+def test_official_policy_and_repair_quote_cannot_establish_a_denied_or_uncertain_incident(description, finding):
+    plan = prepare_claims(DATA / "synthetic-dataset/claims.json", official_fixtures=True)[0]
+    claim = replace(plan.claim, incident=replace(plan.claim.incident, description=description))
+    plan = replace(plan, claim=claim)
+    analysis, = analyze_batch([plan], [execute_plan(plan, DATA)])
+    decision = report(analysis)
+    assert decision["outcome"] == "human_review" and decision["amounts"] is None
+    assert decision["citation_validation"] == "valid"
+    assert any(item["code"] == finding for item in decision["unresolved_issues"])
+
+
+@pytest.mark.parametrize("description", [
+    "A cyclist struck the left front door.",
+    "Un chariot a heurté la portière avant gauche.",
+    "A collision damaged the left front door. No damage to the rear bumper.",
+    "Lateral impact on the left side while parking.",
+])
+def test_positive_contact_controls_keep_the_financial_assessment(tmp_path, description):
+    decision = report(trusted_claim(tmp_path, description=description))
+    assert decision["outcome"] == "covered" and decision["citation_validation"] == "valid"
+    assert decision["amounts"]["eligible_repair_cents"] > 0
+
+
+def test_explicit_lateral_side_cannot_support_repairs_on_the_opposite_side(tmp_path):
+    decision = report(trusted_claim(tmp_path, description="Lateral impact on the right side while parking."))
+    assert decision["outcome"] == "human_review" and decision["amounts"] is None
+    assert any(item["code"] == "damage_zone_conflict" for item in decision["unresolved_issues"])
 
 
 @pytest.mark.parametrize(("settings", "reason"), [

@@ -1,18 +1,17 @@
 import argparse
 import json
-from dataclasses import asdict
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 
-from .analysis import analyze_batch
-from .contracts import ContractError, ContractOptions, load_catalog
-from .decisions import report_decision
+from .contracts import ContractOptions
 from .fraud import load_fraud_config
 from .intake import dossier_root_for_manifest
-from .pipeline import execute_plan, prepare_claims
+from .pipeline import MAX_SPECIALIST_WORKERS
 from .semantic import E5Retriever
 from .specialists.ocr import local_ocr
+from .workflow import process_manifest
+from .yolo import configure_detector
 
 
 def encode_json(value: object) -> str:
@@ -38,52 +37,43 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fraud-config", type=Path, help="Trusted fraud settings outside the upload root.")
     parser.add_argument("--retrieval-engine", choices=("auto", "lexical", "semantic", "hybrid"), default="auto")
     parser.add_argument("--embedding-model", type=Path, help="Directory with the pinned optional embedding artifacts.")
+    parser.add_argument("--model-manifest", type=Path, help="Operator-owned YOLO segmentation bundle manifest.")
+    parser.add_argument("--model-sha256", help="Trusted SHA-256 of the model manifest.")
+    parser.add_argument("--device", default="cpu", help="CPU or one GPU index for the damage model.")
+    parser.add_argument("--specialist-workers", type=int, choices=range(1, MAX_SPECIALIST_WORKERS + 1), default=2)
+    parser.add_argument("--profile", action="store_true", help="Emit stage timing separately from deterministic results.")
     args = parser.parse_args(argv)
 
-    plans = prepare_claims(
-        args.manifest, dossier_root=args.root, policy_registry=args.policies,
-        official_fixtures=args.official_fixtures,
+    root = dossier_root_for_manifest(args.manifest, args.root, args.official_fixtures)
+    fraud_config, semantic = None, None
+    if not args.plan_only and not args.evidence_only:
+        if args.fraud_config is not None:
+            try:
+                if args.fraud_config.resolve().is_relative_to(root.resolve()):
+                    raise ValueError("Fraud settings must be outside the upload root.")
+                fraud_config = load_fraud_config(args.fraud_config)
+            except (OSError, ValueError) as error:
+                parser.error(f"Invalid fraud configuration: {error}")
+        if args.retrieval_engine != "lexical" and args.embedding_model is not None:
+            try:
+                semantic = E5Retriever(args.embedding_model)
+            except Exception:
+                pass
+    if args.model_manifest is not None and args.model_manifest.resolve().is_relative_to(root.resolve()):
+        parser.error("Keep trusted model bundles outside the dossier root.")
+    detector, model = configure_detector(args.model_manifest, args.model_sha256, args.device)
+    profile = {} if args.profile else None
+    results = process_manifest(
+        args.manifest, root=args.root, policies=args.policies, official_fixtures=args.official_fixtures,
+        plan_only=args.plan_only, evidence_only=args.evidence_only, analysis_only=args.analysis_only,
+        contract_catalog=args.contract_catalog, fraud_config=fraud_config, options=ContractOptions(args.retrieval_engine),
+        semantic=semantic, ocr=local_ocr(args.ocr_language) if args.ocr and not args.plan_only else None, detector=detector,
+        specialist_workers=args.specialist_workers, profile=profile,
     )
-    results = [asdict(plan) for plan in plans]
-    if not args.plan_only:
-        root = dossier_root_for_manifest(args.manifest, args.root, args.official_fixtures)
-        ocr = local_ocr(args.ocr_language) if args.ocr else None
-        executions = tuple(execute_plan(plan, root, ocr=ocr) for plan in plans)
-        for result, execution in zip(results, executions):
-            result["execution"] = asdict(execution)
-        if not args.evidence_only:
-            catalog = None
-            catalog_invalid = False
-            if args.contract_catalog is not None:
-                try:
-                    catalog = load_catalog(args.contract_catalog, root)
-                except ContractError:
-                    catalog_invalid = True
-            fraud_config = None
-            if args.fraud_config is not None:
-                try:
-                    if args.fraud_config.resolve().is_relative_to(root.resolve()):
-                        raise ValueError("Fraud settings must be outside the upload root.")
-                    fraud_config = load_fraud_config(args.fraud_config)
-                except (OSError, ValueError) as error:
-                    parser.error(f"Invalid fraud configuration: {error}")
-            semantic = None
-            if args.retrieval_engine != "lexical" and args.embedding_model is not None:
-                try:
-                    semantic = E5Retriever(args.embedding_model)
-                except Exception:
-                    semantic = None
-            analyses = analyze_batch(
-                plans, executions, catalog=catalog, options=ContractOptions(args.retrieval_engine),
-                fraud_config=fraud_config, semantic=semantic, catalog_invalid=catalog_invalid,
-            )
-            for result, analysis in zip(results, analyses):
-                materialized = asdict(analysis)
-                materialized.pop("decision_snapshot")
-                materialized.pop("decision_authority")
-                result["analysis"] = materialized
-                if not args.analysis_only:
-                    result["decision"] = report_decision(analysis.decision_snapshot, analysis.validated_evidence_store,
-                                                         authority=analysis.decision_authority)
-    print(json.dumps({"claims": results}, indent=2, default=encode_json))
-    return 1 if any(plan.state == "invalid_input" for plan in plans) else 0
+    output = {"claims": results}
+    if profile is not None:
+        output["telemetry"] = profile
+    if args.model_manifest is not None or args.model_sha256 is not None:
+        output["damage_model"] = model
+    print(json.dumps(output, indent=2, default=encode_json))
+    return int(any(row["state"] == "invalid_input" for row in results))

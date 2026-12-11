@@ -202,7 +202,7 @@ def examine_estimate(
     # A submitted bodywork quote may support triage of an explicitly described generic loss.
     # Part-level conflict or an unverified item mix disqualifies it from amount and date signals.
     generic_relevance = (stated_event == "collision" and interpretation.language == "en_fr"
-                         and interpretation.damage_relation != "pre_existing"
+                         and interpretation.damage_relation == "unresolved"
                          and not interpretation.damage and not interpretation.lateral
                          and generic_damage and bool(relations) and set(relations) == {"missing"})
     mechanical_relevance = stated_event == "mechanical_failure" and bool(parts & scope_parts(declared_description or ""))
@@ -294,6 +294,10 @@ def compare_observations(records: list[dict], config: FraudConfig, document_fail
     if interpretation.damage_relation == "pre_existing":
         findings.append(finding("preexisting_damage_reported", "uncertain",
                                 "The narrative mentions prior damage and eligibility needs review.",
+                                description[1], material=True))
+    if interpretation.damage_relation == "denied":
+        findings.append(finding("incident_damage_denied", "uncertain",
+                                "The narrative denies damage in the claimed incident or disputes its scope.",
                                 description[1], material=True))
     if document_failures:
         findings.append(finding("document_extraction_incomplete", "missing",

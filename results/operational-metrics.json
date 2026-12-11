@@ -1,0 +1,848 @@
+{
+  "runtime": "3.14.0",
+  "holdout": {
+    "label_sha256": "8f7841d39ca65c9fa9adefff200a402793edf0a74e6641d355f8c0fc97a9eb98",
+    "unique_cases": 14,
+    "samples": [
+      {
+        "claim_id": "final-01",
+        "group": "clean_inputs",
+        "expected": "covered",
+        "outcome": "covered",
+        "citation_valid": true,
+        "extraction": {
+          "expected": 3,
+          "actual": 3,
+          "exact": 3,
+          "missing": [],
+          "unexpected": []
+        },
+        "seconds": {
+          "end_to_end": 1.6428741000127047,
+          "intake": 0.03312440006993711,
+          "extraction_wall": 0.04407490009907633,
+          "form": 0.020795999909751117,
+          "document": 0.04094089998397976,
+          "image": 4.0599959902465343e-05,
+          "analysis_and_validation": 0.024758500047028065,
+          "arbiter_and_report": 0.1783525999635458
+        },
+        "specialists": {
+          "form": {
+            "status": "completed",
+            "issues": []
+          },
+          "document": {
+            "status": "completed",
+            "issues": []
+          },
+          "image": {
+            "status": "unavailable",
+            "issues": [
+              "missing_image"
+            ]
+          }
+        }
+      },
+      {
+        "claim_id": "final-02",
+        "group": "clean_inputs",
+        "expected": "covered",
+        "outcome": "covered",
+        "citation_valid": true,
+        "extraction": {
+          "expected": 3,
+          "actual": 3,
+          "exact": 3,
+          "missing": [],
+          "unexpected": []
+        },
+        "seconds": {
+          "end_to_end": 1.3960173999657854,
+          "intake": 0.022005600039847195,
+          "extraction_wall": 0.03870070003904402,
+          "form": 0.019119099946692586,
+          "document": 0.03642580006271601,
+          "image": 1.810002140700817e-05,
+          "analysis_and_validation": 0.022585000027902424,
+          "arbiter_and_report": 0.14183780003804713
+        },
+        "specialists": {
+          "form": {
+            "status": "completed",
+            "issues": []
+          },
+          "document": {
+            "status": "completed",
+            "issues": []
+          },
+          "image": {
+            "status": "unavailable",
+            "issues": [
+              "missing_image"
+            ]
+          }
+        }
+      },
+      {
+        "claim_id": "final-03",
+        "group": "perturbed",
+        "expected": "not_covered",
+        "outcome": "not_covered",
+        "citation_valid": true,
+        "extraction": {
+          "expected": 0,
+          "actual": 0,
+          "exact": 0,
+          "missing": [],
+          "unexpected": []
+        },
+        "seconds": {
+          "end_to_end": 1.3841908000176772,
+          "intake": 0.025054799974896014,
+          "extraction_wall": 0.014563200064003468,
+          "form": 0.012014699983410537,
+          "document": 3.570003900676966e-05,
+          "image": 2.680008765310049e-05,
+          "analysis_and_validation": 0.013608800014480948,
+          "arbiter_and_report": 0.1663745999103412
+        },
+        "specialists": {
+          "form": {
+            "status": "completed",
+            "issues": []
+          },
+          "document": {
+            "status": "unavailable",
+            "issues": [
+              "missing_document"
+            ]
+          },
+          "image": {
+            "status": "unavailable",
+            "issues": [
+              "missing_image"
+            ]
+          }
+        }
+      },
+      {
+        "claim_id": "final-04",
+        "group": "perturbed",
+        "expected": "not_covered",
+        "outcome": "not_covered",
+        "citation_valid": true,
+        "extraction": {
+          "expected": 0,
+          "actual": 0,
+          "exact": 0,
+          "missing": [],
+          "unexpected": []
+        },
+        "seconds": {
+          "end_to_end": 1.4422113000182435,
+          "intake": 0.02626610000152141,
+          "extraction_wall": 0.024114100029692054,
+          "form": 0.020682399976067245,
+          "document": 5.070003680884838e-05,
+          "image": 3.560003824532032e-05,
+          "analysis_and_validation": 0.021932000061497092,
+          "arbiter_and_report": 0.1926069000037387
+        },
+        "specialists": {
+          "form": {
+            "status": "completed",
+            "issues": []
+          },
+          "document": {
+            "status": "unavailable",
+            "issues": [
+              "missing_document"
+            ]
+          },
+          "image": {
+            "status": "unavailable",
+            "issues": [
+              "missing_image"
+            ]
+          }
+        }
+      },
+      {
+        "claim_id": "final-05",
+        "group": "clean_inputs",
+        "expected": "human_review",
+        "outcome": "human_review",
+        "citation_valid": true,
+        "extraction": {
+          "expected": 3,
+          "actual": 3,
+          "exact": 3,
+          "missing": [],
+          "unexpected": []
+        },
+        "seconds": {
+          "end_to_end": 1.4209138000151142,
+          "intake": 0.029295100015588105,
+          "extraction_wall": 0.04373219993431121,
+          "form": 0.01921530009713024,
+          "document": 0.04144359997007996,
+          "image": 2.9799994081258774e-05,
+          "analysis_and_validation": 0.026148300035856664,
+          "arbiter_and_report": 0.15717549994587898
+        },
+        "specialists": {
+          "form": {
+            "status": "completed",
+            "issues": []
+          },
+          "document": {
+            "status": "completed",
+            "issues": []
+          },
+          "image": {
+            "status": "unavailable",
+            "issues": [
+              "missing_image"
+            ]
+          }
+        }
+      },
+      {
+        "claim_id": "final-06",
+        "group": "clean_inputs",
+        "expected": "human_review",
+        "outcome": "human_review",
+        "citation_valid": true,
+        "extraction": {
+          "expected": 3,
+          "actual": 3,
+          "exact": 3,
+          "missing": [],
+          "unexpected": []
+        },
+        "seconds": {
+          "end_to_end": 1.462508900091052,
+          "intake": 0.04356749996077269,
+          "extraction_wall": 0.045945300022140145,
+          "form": 0.02074539999011904,
+          "document": 0.04343060008250177,
+          "image": 4.4599990360438824e-05,
+          "analysis_and_validation": 0.024091299972496927,
+          "arbiter_and_report": 0.15550999995321035
+        },
+        "specialists": {
+          "form": {
+            "status": "completed",
+            "issues": []
+          },
+          "document": {
+            "status": "completed",
+            "issues": []
+          },
+          "image": {
+            "status": "unavailable",
+            "issues": [
+              "missing_image"
+            ]
+          }
+        }
+      },
+      {
+        "claim_id": "final-07",
+        "group": "clean_inputs",
+        "expected": "human_review",
+        "outcome": "human_review",
+        "citation_valid": true,
+        "extraction": {
+          "expected": 3,
+          "actual": 3,
+          "exact": 3,
+          "missing": [],
+          "unexpected": []
+        },
+        "seconds": {
+          "end_to_end": 1.444887699908577,
+          "intake": 0.029207600047811866,
+          "extraction_wall": 0.03718550002668053,
+          "form": 0.013729100115597248,
+          "document": 0.035397499916143715,
+          "image": 2.2999942302703857e-05,
+          "analysis_and_validation": 0.022254800074733794,
+          "arbiter_and_report": 0.1718937000259757
+        },
+        "specialists": {
+          "form": {
+            "status": "completed",
+            "issues": []
+          },
+          "document": {
+            "status": "completed",
+            "issues": []
+          },
+          "image": {
+            "status": "unavailable",
+            "issues": [
+              "missing_image"
+            ]
+          }
+        }
+      },
+      {
+        "claim_id": "final-08",
+        "group": "clean_inputs",
+        "expected": "human_review",
+        "outcome": "human_review",
+        "citation_valid": true,
+        "extraction": {
+          "expected": 3,
+          "actual": 3,
+          "exact": 3,
+          "missing": [],
+          "unexpected": []
+        },
+        "seconds": {
+          "end_to_end": 1.5080727998865768,
+          "intake": 0.04370879998896271,
+          "extraction_wall": 0.04681540001183748,
+          "form": 0.02004770003259182,
+          "document": 0.04409729992039502,
+          "image": 4.200008697807789e-05,
+          "analysis_and_validation": 0.013399000046774745,
+          "arbiter_and_report": 0.15687389997765422
+        },
+        "specialists": {
+          "form": {
+            "status": "completed",
+            "issues": []
+          },
+          "document": {
+            "status": "completed",
+            "issues": []
+          },
+          "image": {
+            "status": "unavailable",
+            "issues": [
+              "missing_image"
+            ]
+          }
+        }
+      },
+      {
+        "claim_id": "final-09",
+        "group": "clean_inputs",
+        "expected": "human_review",
+        "outcome": "human_review",
+        "citation_valid": true,
+        "extraction": {
+          "expected": 3,
+          "actual": 3,
+          "exact": 3,
+          "missing": [],
+          "unexpected": []
+        },
+        "seconds": {
+          "end_to_end": 1.3821626999415457,
+          "intake": 0.04371599992737174,
+          "extraction_wall": 0.02814319997560233,
+          "form": 0.01358479994814843,
+          "document": 0.025699099991470575,
+          "image": 3.760005347430706e-05,
+          "analysis_and_validation": 0.015980000025592744,
+          "arbiter_and_report": 0.16134200000669807
+        },
+        "specialists": {
+          "form": {
+            "status": "completed",
+            "issues": []
+          },
+          "document": {
+            "status": "completed",
+            "issues": []
+          },
+          "image": {
+            "status": "unavailable",
+            "issues": [
+              "missing_image"
+            ]
+          }
+        }
+      },
+      {
+        "claim_id": "final-10",
+        "group": "perturbed",
+        "expected": "human_review",
+        "outcome": "human_review",
+        "citation_valid": true,
+        "extraction": {
+          "expected": 3,
+          "actual": 3,
+          "exact": 3,
+          "missing": [],
+          "unexpected": []
+        },
+        "seconds": {
+          "end_to_end": 1.4659342999802902,
+          "intake": 0.04256329999770969,
+          "extraction_wall": 0.05958590004593134,
+          "form": 0.018077399930916727,
+          "document": 0.05778889998327941,
+          "image": 2.480007242411375e-05,
+          "analysis_and_validation": 0.025930300005711615,
+          "arbiter_and_report": 0.16914260003250092
+        },
+        "specialists": {
+          "form": {
+            "status": "completed",
+            "issues": []
+          },
+          "document": {
+            "status": "partial",
+            "issues": [
+              "low_quality"
+            ]
+          },
+          "image": {
+            "status": "unavailable",
+            "issues": [
+              "missing_image"
+            ]
+          }
+        }
+      },
+      {
+        "claim_id": "final-11",
+        "group": "perturbed",
+        "expected": "human_review",
+        "outcome": "human_review",
+        "citation_valid": true,
+        "extraction": {
+          "expected": 0,
+          "actual": 0,
+          "exact": 0,
+          "missing": [],
+          "unexpected": []
+        },
+        "seconds": {
+          "end_to_end": 1.2960697999224067,
+          "intake": 0.022879199939779937,
+          "extraction_wall": 0.021360000013373792,
+          "form": 0.01808279997203499,
+          "document": 3.979995381087065e-05,
+          "image": 2.2900057956576347e-05,
+          "analysis_and_validation": 0.020289900014176965,
+          "arbiter_and_report": 0.16933950001839548
+        },
+        "specialists": {
+          "form": {
+            "status": "completed",
+            "issues": []
+          },
+          "document": {
+            "status": "unavailable",
+            "issues": [
+              "missing_document"
+            ]
+          },
+          "image": {
+            "status": "unavailable",
+            "issues": [
+              "missing_image"
+            ]
+          }
+        }
+      },
+      {
+        "claim_id": "final-12",
+        "group": "perturbed",
+        "expected": "human_review",
+        "outcome": "human_review",
+        "citation_valid": true,
+        "extraction": {
+          "expected": 6,
+          "actual": 6,
+          "exact": 6,
+          "missing": [],
+          "unexpected": []
+        },
+        "seconds": {
+          "end_to_end": 1.4357379999710247,
+          "intake": 0.03416410007048398,
+          "extraction_wall": 0.05577159998938441,
+          "form": 0.019639199948869646,
+          "document": 0.05369329999666661,
+          "image": 2.2000051103532314e-05,
+          "analysis_and_validation": 0.01609629997983575,
+          "arbiter_and_report": 0.17670710000675172
+        },
+        "specialists": {
+          "form": {
+            "status": "completed",
+            "issues": []
+          },
+          "document": {
+            "status": "completed",
+            "issues": []
+          },
+          "image": {
+            "status": "unavailable",
+            "issues": [
+              "missing_image"
+            ]
+          }
+        }
+      },
+      {
+        "claim_id": "final-13",
+        "group": "clean_inputs",
+        "expected": "covered",
+        "outcome": "covered",
+        "citation_valid": true,
+        "extraction": {
+          "expected": 5,
+          "actual": 5,
+          "exact": 5,
+          "missing": [],
+          "unexpected": []
+        },
+        "seconds": {
+          "end_to_end": 1.4337371999863535,
+          "intake": 0.042094700038433075,
+          "extraction_wall": 0.039890200016088784,
+          "form": 0.020153200021013618,
+          "document": 0.037502000108361244,
+          "image": 3.390002530068159e-05,
+          "analysis_and_validation": 0.014934699982404709,
+          "arbiter_and_report": 0.17854709993116558
+        },
+        "specialists": {
+          "form": {
+            "status": "completed",
+            "issues": []
+          },
+          "document": {
+            "status": "completed",
+            "issues": []
+          },
+          "image": {
+            "status": "unavailable",
+            "issues": [
+              "missing_image"
+            ]
+          }
+        }
+      },
+      {
+        "claim_id": "final-14",
+        "group": "perturbed",
+        "expected": "human_review",
+        "outcome": "human_review",
+        "citation_valid": true,
+        "extraction": {
+          "expected": 0,
+          "actual": 0,
+          "exact": 0,
+          "missing": [],
+          "unexpected": []
+        },
+        "seconds": {
+          "end_to_end": 1.5848510999931023,
+          "intake": 0.03551429999060929,
+          "extraction_wall": 0.01877620001323521,
+          "form": 0.015587399946525693,
+          "document": 3.9199949242174625e-05,
+          "image": 1.95999164134264e-05,
+          "analysis_and_validation": 0.020128599950112402,
+          "arbiter_and_report": 0.17689150001388043
+        },
+        "specialists": {
+          "form": {
+            "status": "completed",
+            "issues": []
+          },
+          "document": {
+            "status": "unavailable",
+            "issues": [
+              "missing_document"
+            ]
+          },
+          "image": {
+            "status": "unavailable",
+            "issues": [
+              "missing_image"
+            ]
+          }
+        }
+      }
+    ],
+    "seconds": {
+      "end_to_end": {
+        "samples": 14,
+        "mean": 1.4500121356936038,
+        "median": 1.438974649994634,
+        "p95": 1.6428741000127047
+      },
+      "intake": {
+        "samples": 14,
+        "mean": 0.03379725000455177,
+        "median": 0.033644250070210546,
+        "p95": 0.04371599992737174
+      },
+      "extraction_wall": {
+        "samples": 14,
+        "mean": 0.03704702859145722,
+        "median": 0.0392954500275664,
+        "p95": 0.05958590004593134
+      },
+      "form": {
+        "samples": 14,
+        "mean": 0.01796246427277635,
+        "median": 0.019167200021911412,
+        "p95": 0.020795999909751117
+      },
+      "document": {
+        "samples": 14,
+        "mean": 0.02975602857103305,
+        "median": 0.036963900085538626,
+        "p95": 0.05778889998327941
+      },
+      "image": {
+        "samples": 14,
+        "mean": 3.009287840021508e-05,
+        "median": 2.8300040867179632e-05,
+        "p95": 4.4599990360438824e-05
+      },
+      "analysis_and_validation": {
+        "samples": 14,
+        "mean": 0.020152678588471775,
+        "median": 0.02111095003783703,
+        "p95": 0.026148300035856664
+      },
+      "arbiter_and_report": {
+        "samples": 14,
+        "mean": 0.1680424857019846,
+        "median": 0.1692410500254482,
+        "p95": 0.1926069000037387
+      }
+    },
+    "groups": {
+      "clean_inputs": {
+        "cases": 8,
+        "correct": 8
+      },
+      "perturbed": {
+        "cases": 6,
+        "correct": 6
+      }
+    },
+    "specialists": {
+      "form": {
+        "completed": 14
+      },
+      "document": {
+        "completed": 9,
+        "unavailable": 4,
+        "partial": 1
+      },
+      "image": {
+        "unavailable": 14
+      }
+    },
+    "extraction": {
+      "exact": 35,
+      "expected": 35,
+      "actual": 35,
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  },
+  "parallel_benchmark": {
+    "case": "TXT plus a deliberately blank PDF and test raster PNG with no model",
+    "identical_claim_report_and_evidence": true,
+    "memory_method": "15 ms samples of combined process-tree RSS; shared pages can be counted more than once",
+    "runs_per_configuration": 5,
+    "workers": {
+      "1": {
+        "end_to_end": {
+          "samples": 5,
+          "mean": 2.777693700022064,
+          "median": 2.87991800007876,
+          "p95": 3.0038104000268504
+        },
+        "intake": {
+          "samples": 5,
+          "mean": 0.026342579978518188,
+          "median": 0.025150700006633997,
+          "p95": 0.03988489997573197
+        },
+        "extraction_wall": {
+          "samples": 5,
+          "mean": 1.400858399970457,
+          "median": 1.4865531999384984,
+          "p95": 1.5815821998985484
+        },
+        "form": {
+          "samples": 5,
+          "mean": 0.014343339996412397,
+          "median": 0.01477729994803667,
+          "p95": 0.01792630006093532
+        },
+        "document": {
+          "samples": 5,
+          "mean": 0.8238553800154478,
+          "median": 0.825165200047195,
+          "p95": 0.9228267000289634
+        },
+        "image": {
+          "samples": 5,
+          "mean": 0.5626034799730405,
+          "median": 0.5496507999487221,
+          "p95": 0.7232425999827683
+        },
+        "analysis_and_validation": {
+          "samples": 5,
+          "mean": 0.020560400024987758,
+          "median": 0.02189370000269264,
+          "p95": 0.028916100040078163
+        },
+        "arbiter_and_report": {
+          "samples": 5,
+          "mean": 0.15403907999861985,
+          "median": 0.13859350001439452,
+          "p95": 0.23203269997611642
+        },
+        "sampled_process_tree_rss_mib": {
+          "samples": 5,
+          "mean": 104.85859375,
+          "median": 105.015625,
+          "p95": 106.58984375
+        }
+      },
+      "2": {
+        "end_to_end": {
+          "samples": 5,
+          "mean": 2.3121205799747258,
+          "median": 2.0600604999344796,
+          "p95": 3.2587865000823513
+        },
+        "intake": {
+          "samples": 5,
+          "mean": 0.027228080038912594,
+          "median": 0.025939000071957707,
+          "p95": 0.03822820005007088
+        },
+        "extraction_wall": {
+          "samples": 5,
+          "mean": 0.8952994200168177,
+          "median": 0.7976833999855444,
+          "p95": 1.1720676000695676
+        },
+        "form": {
+          "samples": 5,
+          "mean": 0.0010421200189739467,
+          "median": 0.0009557000594213605,
+          "p95": 0.001932599931024015
+        },
+        "document": {
+          "samples": 5,
+          "mean": 0.8932549800258129,
+          "median": 0.7959070999640971,
+          "p95": 1.1696033000480384
+        },
+        "image": {
+          "samples": 5,
+          "mean": 0.5903025599895045,
+          "median": 0.5442934000166133,
+          "p95": 0.7392422000411898
+        },
+        "analysis_and_validation": {
+          "samples": 5,
+          "mean": 0.01773856000509113,
+          "median": 0.01427509996574372,
+          "p95": 0.03289440006483346
+        },
+        "arbiter_and_report": {
+          "samples": 5,
+          "mean": 0.14223644000012428,
+          "median": 0.1246582999592647,
+          "p95": 0.18300930003169924
+        },
+        "sampled_process_tree_rss_mib": {
+          "samples": 5,
+          "mean": 137.621875,
+          "median": 138.32421875,
+          "p95": 139.734375
+        }
+      },
+      "3": {
+        "end_to_end": {
+          "samples": 5,
+          "mean": 2.369620899995789,
+          "median": 2.044784399913624,
+          "p95": 3.030934700043872
+        },
+        "intake": {
+          "samples": 5,
+          "mean": 0.024928019987419246,
+          "median": 0.023937599966302514,
+          "p95": 0.040103500010445714
+        },
+        "extraction_wall": {
+          "samples": 5,
+          "mean": 0.9799987400183454,
+          "median": 0.8296066999901086,
+          "p95": 1.4190859999507666
+        },
+        "form": {
+          "samples": 5,
+          "mean": 0.017602059990167618,
+          "median": 0.017753200023435056,
+          "p95": 0.02759329997934401
+        },
+        "document": {
+          "samples": 5,
+          "mean": 0.978005459997803,
+          "median": 0.8271904999855906,
+          "p95": 1.417272899998352
+        },
+        "image": {
+          "samples": 5,
+          "mean": 0.6517354799667373,
+          "median": 0.5549677999224514,
+          "p95": 0.8698396999388933
+        },
+        "analysis_and_validation": {
+          "samples": 5,
+          "mean": 0.016049379971809684,
+          "median": 0.014870299957692623,
+          "p95": 0.021473900065757334
+        },
+        "arbiter_and_report": {
+          "samples": 5,
+          "mean": 0.143677240004763,
+          "median": 0.1249563000164926,
+          "p95": 0.19136830000206828
+        },
+        "sampled_process_tree_rss_mib": {
+          "samples": 5,
+          "mean": 137.9953125,
+          "median": 138.3203125,
+          "p95": 140.85546875
+        }
+      }
+    }
+  },
+  "invalid_output_checks": {
+    "invalid_evidence": 3,
+    "schema_rejected": 3,
+    "schema_valid_wrong_owner_rejected_at_handoff": true,
+    "invalid_worker_proposals": 4,
+    "safe_review_fallbacks": 4
+  },
+  "cost": {
+    "external_api_eur": 0,
+    "assumed_eur_per_hour": 0.1,
+    "estimated_eur_per_claim": 4.0278114880377885e-05,
+    "basis": "Local measured wall time times assumed compute rate; excludes training, labor and storage."
+  }
+}

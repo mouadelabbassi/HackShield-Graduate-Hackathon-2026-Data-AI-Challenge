@@ -152,9 +152,10 @@ def supports_repair(narrative, component):
     if component["repair_operation"] in {"alignment", "detailing"} or component["part"] is None:
         return False
     if not narrative["damage"]:
-        return narrative["lateral"] and component["side"] in {"left", "right"}
+        return (narrative["lateral"] and component["side"] in {"left", "right"}
+                and narrative.get("lateral_side") in (None, component["side"]))
     keys = ("side", "position", "damage_type")
-    return any(item["part"] == component["part"]
+    return any(item["part"] == component["part"] and item["incident_relationship"] == "associated"
                and all(item[key] is None or item[key] == component[key] for key in keys)
                and any(item[key] is not None and item[key] == component[key] for key in keys)
                for item in narrative["damage"])
@@ -282,7 +283,7 @@ def decide(context):
         narrative_id = narrative["evidence_id"]
         if (interpretation["mechanical"] != "affirmed" or interpretation["collision"] != "denied"
                 or interpretation["unresolved_clauses"] or interpretation["language"] != "en_fr"
-                or interpretation["damage_relation"] == "pre_existing"):
+                or interpretation["damage_relation"] in {"denied", "pre_existing"}):
             return proposal("human_review", reason("exclusion_conditions_unverified", exclusion, event_id, narrative_id),
                             *reviews)
         if not start <= day <= end:
@@ -292,7 +293,7 @@ def decide(context):
         return proposal("human_review", reason("unsupported_policy_rule", coverage_clause, event_id), *reviews)
     supporting_policy = reason("collision_policy_in_force", coverage_clause, event_id, coverage, *dates)
     if (interpretation["collision"] != "affirmed" or interpretation["unresolved_clauses"]
-            or interpretation["language"] != "en_fr" or interpretation["damage_relation"] == "pre_existing"):
+            or interpretation["language"] != "en_fr" or interpretation["damage_relation"] in {"denied", "pre_existing"}):
         if start <= day <= end and "collision_damage" in policy["coverage"]:
             reviews.append(supporting_policy)
         return proposal("human_review", reason("event_support_unverified", narrative["evidence_id"]), *reviews)

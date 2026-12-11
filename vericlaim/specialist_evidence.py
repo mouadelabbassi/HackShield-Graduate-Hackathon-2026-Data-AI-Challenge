@@ -73,9 +73,10 @@ def valid_attachment_finding(observation: Observation) -> bool:
         )
     if method == "vehicle_detector":
         keys = {"damage_label", "box_xyxy", "model_id", "model_revision", "image_width", "image_height"}
-        if re.fullmatch(r"region=[1-9][0-9]*", locator) is None or set(attributes) != keys:
+        if re.fullmatch(r"region=[1-9][0-9]*", locator) is None or set(attributes) not in (keys, keys | {"polygon_xy"}):
             return False
-        detection = DamageDetection(attributes["damage_label"], observation.confidence, attributes["box_xyxy"])
+        detection = DamageDetection(attributes["damage_label"], observation.confidence, attributes["box_xyxy"],
+                                    attributes.get("polygon_xy", ()))
         return valid_detection(detection, attributes["image_width"], attributes["image_height"])
     return False
 

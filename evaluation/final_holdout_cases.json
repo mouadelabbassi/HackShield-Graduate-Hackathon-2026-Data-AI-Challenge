@@ -1,0 +1,16 @@
+[
+  {"id":"final-01","outcome":"covered","fraud_risk":"low","description":"A delivery van struck the left rear fender.","scope":"left rear fender","amount":725,"total":725,"eligible_cents":72500},
+  {"id":"final-02","outcome":"covered","description":"Un chariot a heurté le rétroviseur gauche.","scope":"rétroviseur gauche","amount":540,"total":540,"eligible_cents":54000},
+  {"id":"final-03","outcome":"not_covered","fraud_risk":"unknown","event":"mechanical_failure","description":"Le moteur est tombé en panne sans accrochage.","no_estimate":true},
+  {"id":"final-04","outcome":"not_covered","description":"A trailer hit the right rear bumper.","date":"2026-03-31","no_estimate":true},
+  {"id":"final-05","outcome":"human_review","description":"A collision was ruled out after inspecting the right front fender.","scope":"right front fender"},
+  {"id":"final-06","outcome":"human_review","description":"Il y a eu un choc, mais le capot avant n’a subi aucun dégât.","scope":"capot avant"},
+  {"id":"final-07","outcome":"human_review","description":"The impact could have cracked the windshield. The damage was reported before the incident.","scope":"windshield"},
+  {"id":"final-08","outcome":"human_review","description":"Collision contre le pare-chocs arrière. وقع الضرر قبل الحادث.","scope":"pare-chocs arrière"},
+  {"id":"final-09","outcome":"human_review","description":"A van struck the left rear door and right front fender.","scope":"left front fender and right rear door"},
+  {"id":"final-10","outcome":"human_review","description":"A lorry hit the left mirror.","scope":"left mirror","corrupt_document":true},
+  {"id":"final-11","outcome":"human_review","description":"A lorry hit the left mirror.","scope":"left mirror","no_estimate":true},
+  {"id":"final-12","outcome":"human_review","description":"An impact damaged the right front bumper.","documents":[["right front bumper",1200,"2026-07-15"],["right front bumper",1850,"2026-07-17"]]},
+  {"id":"final-13","outcome":"covered","description":"A gate struck the right mirror.","scope":"right mirror","items":[["replace right mirror",430],["interior detailing",770]],"eligible_cents":43000},
+  {"id":"final-14","outcome":"human_review","event":"mechanical_failure","description":"Engine failure with no collision. A second account says the car hit the wall.","no_estimate":true}
+]

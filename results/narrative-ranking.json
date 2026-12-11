@@ -1,0 +1,135 @@
+{
+  "examples": 15,
+  "model_revision": "761b726dd34fb83930e26aab4e9ac3899aa1fa78",
+  "prototype_ranking_only": true,
+  "correct": {
+    "rule": 11,
+    "e5": 6
+  },
+  "false_affirmations": {
+    "rule": 0,
+    "e5": 0
+  },
+  "results": [
+    {
+      "language": "en",
+      "expected": "affirmed",
+      "rule": "affirmed",
+      "e5": "affirmed",
+      "rule_ms": 1.684,
+      "e5_ms": 33.537
+    },
+    {
+      "language": "en",
+      "expected": "denied",
+      "rule": "denied",
+      "e5": "denied",
+      "rule_ms": 0.693,
+      "e5_ms": 6.211
+    },
+    {
+      "language": "en",
+      "expected": "uncertain",
+      "rule": "uncertain",
+      "e5": "contradictory",
+      "rule_ms": 0.101,
+      "e5_ms": 5.192
+    },
+    {
+      "language": "en",
+      "expected": "contradictory",
+      "rule": "contradictory",
+      "e5": "uncertain",
+      "rule_ms": 0.217,
+      "e5_ms": 6.502
+    },
+    {
+      "language": "en",
+      "expected": "pre_existing",
+      "rule": "pre_existing",
+      "e5": "contradictory",
+      "rule_ms": 0.122,
+      "e5_ms": 5.428
+    },
+    {
+      "language": "fr",
+      "expected": "affirmed",
+      "rule": "affirmed",
+      "e5": "contradictory",
+      "rule_ms": 0.232,
+      "e5_ms": 6.03
+    },
+    {
+      "language": "fr",
+      "expected": "denied",
+      "rule": "denied",
+      "e5": "contradictory",
+      "rule_ms": 0.166,
+      "e5_ms": 6.477
+    },
+    {
+      "language": "fr",
+      "expected": "uncertain",
+      "rule": "uncertain",
+      "e5": "contradictory",
+      "rule_ms": 0.097,
+      "e5_ms": 5.664
+    },
+    {
+      "language": "fr",
+      "expected": "contradictory",
+      "rule": "contradictory",
+      "e5": "contradictory",
+      "rule_ms": 0.244,
+      "e5_ms": 6.509
+    },
+    {
+      "language": "fr",
+      "expected": "pre_existing",
+      "rule": "pre_existing",
+      "e5": "pre_existing",
+      "rule_ms": 0.104,
+      "e5_ms": 6.562
+    },
+    {
+      "language": "ar",
+      "expected": "affirmed",
+      "rule": "uncertain",
+      "e5": "contradictory",
+      "rule_ms": 0.069,
+      "e5_ms": 4.707
+    },
+    {
+      "language": "ar",
+      "expected": "denied",
+      "rule": "uncertain",
+      "e5": "uncertain",
+      "rule_ms": 0.037,
+      "e5_ms": 5.732
+    },
+    {
+      "language": "ar",
+      "expected": "uncertain",
+      "rule": "uncertain",
+      "e5": "contradictory",
+      "rule_ms": 0.084,
+      "e5_ms": 8.012
+    },
+    {
+      "language": "ar",
+      "expected": "contradictory",
+      "rule": "uncertain",
+      "e5": "contradictory",
+      "rule_ms": 0.061,
+      "e5_ms": 6.354
+    },
+    {
+      "language": "ar",
+      "expected": "pre_existing",
+      "rule": "uncertain",
+      "e5": "pre_existing",
+      "rule_ms": 0.059,
+      "e5_ms": 7.433
+    }
+  ]
+}

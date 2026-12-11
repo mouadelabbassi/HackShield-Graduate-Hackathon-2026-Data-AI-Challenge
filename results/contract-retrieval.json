@@ -1,0 +1,95 @@
+{
+  "editions": 3,
+  "clauses": 27,
+  "catalog_ms": 21.368,
+  "model_setup_seconds": 3.554,
+  "model_revision": "761b726dd34fb83930e26aab4e9ac3899aa1fa78",
+  "authored_queries": {
+    "lexical": {
+      "queries": 18,
+      "exact_mandatory_and_unresolved": 18,
+      "expected_mandatory_clauses_found": 17,
+      "expected_mandatory_clauses": 17,
+      "unresolved_queries": 3,
+      "negative_queries": 6,
+      "negative_queries_with_hits": 1,
+      "false_supplemental_at_3": 2,
+      "supplemental_results_at_3": 11,
+      "positive_supplemental_metrics": {
+        "queries": 12,
+        "recall_at_1": 0.75,
+        "recall_at_3": 0.75,
+        "mrr": 0.75,
+        "median_query_ms": 0.217
+      },
+      "median_query_ms": 0.176,
+      "p95_query_ms": 0.446,
+      "total_query_ms": 3.626
+    },
+    "semantic": {
+      "queries": 18,
+      "exact_mandatory_and_unresolved": 18,
+      "expected_mandatory_clauses_found": 17,
+      "expected_mandatory_clauses": 17,
+      "unresolved_queries": 3,
+      "negative_queries": 6,
+      "negative_queries_with_hits": 3,
+      "false_supplemental_at_3": 13,
+      "supplemental_results_at_3": 26,
+      "positive_supplemental_metrics": {
+        "queries": 12,
+        "recall_at_1": 0.958333,
+        "recall_at_3": 1.0,
+        "mrr": 1.0,
+        "median_query_ms": 20.301
+      },
+      "median_query_ms": 20.301,
+      "p95_query_ms": 57.357,
+      "total_query_ms": 404.197
+    }
+  },
+  "production_topic_queries": {
+    "lexical": {
+      "queries": 18,
+      "exact_mandatory_and_unresolved": 18,
+      "expected_mandatory_clauses_found": 17,
+      "expected_mandatory_clauses": 17,
+      "unresolved_queries": 3,
+      "negative_queries": 6,
+      "negative_queries_with_hits": 0,
+      "false_supplemental_at_3": 2,
+      "supplemental_results_at_3": 5,
+      "positive_supplemental_metrics": {
+        "queries": 12,
+        "recall_at_1": 0.125,
+        "recall_at_3": 0.166667,
+        "mrr": 0.166667,
+        "median_query_ms": 0.289
+      },
+      "median_query_ms": 0.244,
+      "p95_query_ms": 0.6,
+      "total_query_ms": 4.979
+    },
+    "semantic": {
+      "queries": 18,
+      "exact_mandatory_and_unresolved": 18,
+      "expected_mandatory_clauses_found": 17,
+      "expected_mandatory_clauses": 17,
+      "unresolved_queries": 3,
+      "negative_queries": 6,
+      "negative_queries_with_hits": 3,
+      "false_supplemental_at_3": 14,
+      "supplemental_results_at_3": 26,
+      "positive_supplemental_metrics": {
+        "queries": 12,
+        "recall_at_1": 0.666667,
+        "recall_at_3": 0.958333,
+        "mrr": 0.833333,
+        "median_query_ms": 8.262
+      },
+      "median_query_ms": 7.71,
+      "p95_query_ms": 11.163,
+      "total_query_ms": 124.861
+    }
+  }
+}

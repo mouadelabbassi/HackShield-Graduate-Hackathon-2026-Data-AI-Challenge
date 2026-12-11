@@ -18,6 +18,7 @@ PACK = ROOT / "data/synthetic-dataset/claims.json"
 INDEPENDENT = ROOT / "evaluation/independent_decision_cases.json"
 AUDIT = ROOT / "evaluation/phase4_audit_cases.json"
 FRESH = ROOT / "evaluation/fresh_decision_cases.json"
+FINAL = ROOT / "evaluation/final_holdout_cases.json"
 OUTCOMES = ("covered", "not_covered", "human_review")
 
 
@@ -81,6 +82,9 @@ def evaluate_claims(claims: list[dict], labels: dict) -> list[dict]:
         result = {"claim_id": claim["claim_id"], "outcome": outcome, "route": route, "fraud_risk": risk,
                   "citation_valid": report_citations_valid(claim), "clauses_used": clauses,
                   "review_reasons": decision["review_reasons"], "amounts": decision["amounts"]}
+        fraud = decision["fraud"] or {}
+        result["fraud_score"] = fraud.get("decision_risk_score")
+        result["fraud_signals"] = fraud.get("signal_details", [])
         label = labels.get(claim["claim_id"])
         if label:
             result["expected"] = label["outcome"]
@@ -111,16 +115,23 @@ def summarize(rows: list[dict]) -> dict:
                         for key in ("route_match", "required_citations_match")})
     confusion = Counter((row["expected_fraud_risk"], row["fraud_risk"]) for row in risk)
     if risk:
-        tiers = set(tier for pair in confusion for tier in pair)
-        f1 = []
+        tiers = sorted({tier for pair in confusion for tier in pair}, key=str)
+        per_tier = {}
         for tier in tiers:
-            denominator = sum(count * (int(expected == tier) + int(actual == tier))
-                              for (expected, actual), count in confusion.items())
-            f1.append(2 * confusion[(tier, tier)] / denominator)
+            correct = confusion[(tier, tier)]
+            support = sum(count for (expected, _), count in confusion.items() if expected == tier)
+            predicted = sum(count for (_, actual), count in confusion.items() if actual == tier)
+            per_tier[str(tier)] = {"support": support, "precision": correct / predicted if predicted else 0.0,
+                                  "recall": correct / support if support else 0.0,
+                                  "f1": 2 * correct / (support + predicted)}
         metrics["fraud_risk"] = {"labeled": len(risk),
                                  "accuracy": sum(n for (expected, actual), n in confusion.items() if expected == actual) / len(risk),
-                                 "macro_f1": statistics.mean(f1),
+                                 "macro_f1": statistics.mean(row["f1"] for row in per_tier.values()), "per_tier": per_tier,
                                  "confusion": [{"expected": k[0], "predicted": k[1], "count": v} for k, v in confusion.items()]}
+    metrics["fraud_score_distribution"] = [
+        {"score": score, "count": count} for score, count in
+        Counter(row.get("fraud_score") for row in rows).items()
+    ]
     metrics.update(
         human_review_rate=sum(row["outcome"] == "human_review" for row in rows) / len(rows),
         citation_validity_rate=sum(row["citation_valid"] for row in rows) / len(rows),
@@ -153,6 +164,7 @@ def evaluate(command: list[str], expected_ids: set[str], labels: dict, runs: int
             failures.append({"run": index + 1, "error": type(error).__name__})
         times.append(round(perf_counter() - start, 3))
     timing = {"cli_seconds": times, "median_cli_seconds": statistics.median(times),
+              "mean_cli_seconds": statistics.mean(times),
               "p95_cli_seconds": sorted(times)[math.ceil(0.95 * len(times)) - 1]}
     reviews = [{**repeat, "metrics": summarize(repeat["claims"])} for repeat in repeats]
     deterministic = len(digests) == runs and len(set(digests)) == 1
@@ -226,31 +238,37 @@ def independent_command(root: Path, cases: list[dict]) -> list[str]:
     return [str(manifest), "--policies", str(registry), "--contract-catalog", str(catalog)]
 
 
+def run_suites(runs: int) -> dict:
+    rows = json.loads(LABELS.read_text(encoding="utf-8"))
+    labels = {row["claim_id"]: {**row, "outcome": "human_review" if row["coverage_decision"] == "undetermined"
+                               else row["coverage_decision"]} for row in rows}
+    if len(labels) != len(rows):
+        raise ValueError("Expected labels must have unique claim IDs.")
+    results = {
+        "unlabeled_official_demo": evaluate([str(DEMO), "--official-fixtures"],
+                                           {json.loads(DEMO.read_text(encoding="utf-8"))["claim_id"]}, {}, runs),
+        "official_development": evaluate([str(PACK), "--official-fixtures"], set(labels), labels, runs),
+    }
+    for name, path in (("independent_synthetic", INDEPENDENT), ("audit_regression", AUDIT), ("fresh_synthetic", FRESH),
+                       ("final_holdout", FINAL)):
+        cases = json.loads(path.read_text(encoding="utf-8"))
+        case_labels = {case["id"]: {key: case[key] for key in ("outcome", "fraud_risk", "eligible_cents") if key in case}
+                       for case in cases}
+        if len(case_labels) != len(cases):
+            raise ValueError("Expected labels must have unique claim IDs.")
+        with TemporaryDirectory(prefix="vericlaim-eval-") as root:
+            command = independent_command(Path(root), cases)
+            results[name] = evaluate(command, set(case_labels), case_labels, runs)
+    return results
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate decision quality on separate development and independent cases.")
     parser.add_argument("--runs", type=int, default=3)
     args = parser.parse_args()
     if not 1 <= args.runs <= 10:
         parser.error("--runs must be between 1 and 10.")
-    rows = json.loads(LABELS.read_text(encoding="utf-8"))
-    labels = {row["claim_id"]: {**row, "outcome": "human_review" if row["coverage_decision"] == "undetermined"
-                               else row["coverage_decision"]} for row in rows}
-    if len(labels) != len(rows):
-        parser.error("Expected labels must have unique claim IDs.")
-    results = {
-        "unlabeled_official_demo": evaluate([str(DEMO), "--official-fixtures"],
-                                           {json.loads(DEMO.read_text(encoding="utf-8"))["claim_id"]}, {}, args.runs),
-        "official_development": evaluate([str(PACK), "--official-fixtures"], set(labels), labels, args.runs),
-    }
-    for name, path in (("independent_synthetic", INDEPENDENT), ("audit_regression", AUDIT), ("fresh_synthetic", FRESH)):
-        cases = json.loads(path.read_text(encoding="utf-8"))
-        case_labels = {case["id"]: {key: case[key] for key in ("outcome", "fraud_risk", "eligible_cents") if key in case}
-                       for case in cases}
-        if len(case_labels) != len(cases):
-            parser.error("Expected labels must have unique claim IDs.")
-        with TemporaryDirectory(prefix="vericlaim-eval-") as root:
-            command = independent_command(Path(root), cases)
-            results[name] = evaluate(command, set(case_labels), case_labels, args.runs)
+    results = run_suites(args.runs)
     print(json.dumps(results, indent=2))
     return int(any(result["status"] == "failed" for result in results.values()))
 
