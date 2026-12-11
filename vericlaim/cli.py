@@ -10,6 +10,7 @@ from .intake import dossier_root_for_manifest
 from .pipeline import MAX_SPECIALIST_WORKERS
 from .semantic import E5Retriever
 from .specialists.ocr import local_ocr
+from .specialists.audio import local_whisper
 from .workflow import process_manifest
 from .yolo import configure_detector
 
@@ -42,6 +43,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--device", default="cpu", help="CPU or one GPU index for the damage model.")
     parser.add_argument("--specialist-workers", type=int, choices=range(1, MAX_SPECIALIST_WORKERS + 1), default=2)
     parser.add_argument("--profile", action="store_true", help="Emit stage timing separately from deterministic results.")
+    parser.add_argument("--audio-model", type=Path, help="Optional local faster-whisper directory outside the dossier.")
+    parser.add_argument("--domain-model", type=Path, help="Optional local ONNX NLI directory outside the dossier.")
+    parser.add_argument("--advisor-gguf", type=Path, help="Optional local GGUF advisory model outside the dossier.")
     args = parser.parse_args(argv)
 
     root = dossier_root_for_manifest(args.manifest, args.root, args.official_fixtures)
@@ -62,13 +66,21 @@ def main(argv: list[str] | None = None) -> int:
     if args.model_manifest is not None and args.model_manifest.resolve().is_relative_to(root.resolve()):
         parser.error("Keep trusted model bundles outside the dossier root.")
     detector, model = configure_detector(args.model_manifest, args.model_sha256, args.device)
+    if any(path is not None and path.resolve().is_relative_to(root.resolve())
+           for path in (args.audio_model, args.domain_model, args.advisor_gguf)):
+        parser.error("Keep optional models outside the dossier root.")
+    try:
+        audio = local_whisper(args.audio_model)
+    except (OSError, ValueError):
+        audio = None
     profile = {} if args.profile else None
     results = process_manifest(
         args.manifest, root=args.root, policies=args.policies, official_fixtures=args.official_fixtures,
         plan_only=args.plan_only, evidence_only=args.evidence_only, analysis_only=args.analysis_only,
         contract_catalog=args.contract_catalog, fraud_config=fraud_config, options=ContractOptions(args.retrieval_engine),
         semantic=semantic, ocr=local_ocr(args.ocr_language) if args.ocr and not args.plan_only else None, detector=detector,
-        specialist_workers=args.specialist_workers, profile=profile,
+        specialist_workers=args.specialist_workers, profile=profile, audio=audio, domain_model=args.domain_model,
+        advisor=args.advisor_gguf,
     )
     output = {"claims": results}
     if profile is not None:

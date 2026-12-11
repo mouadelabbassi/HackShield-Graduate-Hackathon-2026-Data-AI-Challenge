@@ -11,6 +11,7 @@ from .intake import load_claims
 from .models import Claim, IntakeResult, Issue
 from .specialist_evidence import specialist_records
 from .specialists import Observation
+from .specialists.audio import AUDIO_LIMITS, audio_output, read_audio
 from .specialists.document import (
     DocumentLine, DocumentRead, OcrPage, extract_read_document, observation_from_line, read_document,
 )
@@ -65,7 +66,10 @@ def plan_claim(result: IntakeResult) -> IntakePlan:
         return IntakePlan("invalid_input", None, result.issues, (), result.claim_id, result.form_ref)
 
     steps = [SpecialistStep("form", "planned", (claim.form_ref,))]
-    for role in ("document", "image"):
+    roles = ("document", "image")
+    if any(attachment.role == "audio" for attachment in claim.attachments):
+        roles += ("audio",)
+    for role in roles:
         source_refs = tuple(
             attachment.source_ref for attachment in claim.attachments if attachment.role == role
         )
@@ -127,7 +131,7 @@ def grounded_document(reading: DocumentRead) -> dict[tuple[str, str], Observatio
 def execute_specialist(
     plan: IntakePlan, claim: Claim, step: SpecialistStep, dossier_root: Path, *,
     ocr: OcrPage | None, detector: DamageDetector | None, worker_limits: WorkerLimits,
-    detector_limits: WorkerLimits | None,
+    detector_limits: WorkerLimits | None, audio=None,
 ) -> tuple[StageExecution, list[dict]]:
     attachments = {attachment.source_ref: attachment for attachment in claim.attachments}
     producer = step.specialist
@@ -155,7 +159,7 @@ def execute_specialist(
     else:
         for source_ref in step.source_refs:
             attachment = attachments.get(source_ref)
-            if attachment is None or attachment.role != producer or producer not in {"document", "image"}:
+            if attachment is None or attachment.role != producer or producer not in {"document", "image", "audio"}:
                 issues.append(Issue("invalid_provenance", producer, "Stage source was not authorized for this role."))
                 continue
             locator = quote(source_ref)
@@ -176,6 +180,10 @@ def execute_specialist(
                         document = read_document(content, attachment.media_type)
                     grounded = grounded_document(document)
                     output = extract_read_document(document)
+                elif producer == "audio":
+                    result = run_worker(read_audio, content, audio, limits=AUDIO_LIMITS)
+                    output = audio_output(result, audio)
+                    grounded = {(item.method, item.locator): deepcopy(item) for item in output.observations}
                 else:
                     if attachment.media_type == "image/svg+xml":
                         image = read_image(content, attachment.media_type, plan.official_fixture)
@@ -217,7 +225,7 @@ MAX_SPECIALIST_WORKERS = 3
 def execute_plan(
     plan: IntakePlan, dossier_root: Path, *, ocr: OcrPage | None = None, detector: DamageDetector | None = None,
     worker_limits: WorkerLimits = WorkerLimits(), detector_limits: WorkerLimits | None = None,
-    specialist_workers: int = 2, stage_seconds: dict[str, float] | None = None,
+    specialist_workers: int = 2, stage_seconds: dict[str, float] | None = None, audio=None,
 ) -> ClaimExecution:
     if type(specialist_workers) is not int or not 1 <= specialist_workers <= MAX_SPECIALIST_WORKERS:
         raise ValueError("Choose between one and three specialist workers.")
@@ -229,7 +237,7 @@ def execute_plan(
         start = perf_counter()
         try:
             stage, records = execute_specialist(plan, claim, step, dossier_root, ocr=ocr, detector=detector,
-                                                worker_limits=worker_limits, detector_limits=detector_limits)
+                                                worker_limits=worker_limits, detector_limits=detector_limits, audio=audio)
         except Exception:
             issue = Issue("extraction_failed", step.specialist, "Specialist execution failed.")
             stage, records = StageExecution(step.specialist, "failed", 0, (issue,)), []

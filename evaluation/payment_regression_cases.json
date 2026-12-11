@@ -1,0 +1,52 @@
+[
+  {
+    "id": "PAY-01",
+    "description": "A trailer struck the left rear fender.",
+    "scope": "left rear fender and right mirror",
+    "items": [["repair left rear fender", 825], ["replace right mirror", 375]],
+    "outcome": "covered",
+    "eligible_cents": 82500,
+    "net_cents": 67500
+  },
+  {
+    "id": "PAY-02",
+    "description": "A trailer struck the left rear fender.",
+    "scope": "right mirror",
+    "items": [["repair left rear fender", 825], ["replace right mirror", 375]],
+    "outcome": "human_review",
+    "finding": "quote_priced_component_unlisted"
+  },
+  {
+    "id": "PAY-03",
+    "description": "Un camion a heurté l’aile arrière gauche.",
+    "scope": "rétroviseur avant gauche",
+    "items": [["réparer l’aile arrière gauche", 825], ["remplacer le rétroviseur avant gauche", 375]],
+    "outcome": "human_review",
+    "finding": "quote_priced_component_unlisted"
+  },
+  {
+    "id": "PAY-04",
+    "description": "A trailer struck the left rear fender.",
+    "scope": "left rear fender and right mirror",
+    "items": [["repair left rear fender", 1200]],
+    "outcome": "human_review",
+    "finding": "quote_declared_scope_unpriced"
+  },
+  {
+    "id": "PAY-05",
+    "description": "A trailer struck the left rear fender.",
+    "scope": "left rear fender and right mirror",
+    "items": [["repair left rear fender", 825], ["replace right mirror", 300]],
+    "outcome": "human_review",
+    "finding": "quote_items_total_mismatch"
+  },
+  {
+    "id": "PAY-06",
+    "description": "A trailer struck the left rear fender.",
+    "scope": "left rear fender",
+    "items": [["repair left rear fender", 825], ["paint left rear fender", 375]],
+    "outcome": "covered",
+    "eligible_cents": 120000,
+    "net_cents": 105000
+  }
+]

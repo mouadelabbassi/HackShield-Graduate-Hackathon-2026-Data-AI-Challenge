@@ -107,7 +107,7 @@ def test_official_analyses_validate_and_do_not_open_label_files(monkeypatch):
         validate_evidence_store(entry)
         validate_analysis_store(entry)
         assert "decision" not in entry
-    assert [entry["fraud"]["risk_level"] for entry in by_id.values()] == ["low", "unknown", "high", "unknown"]
+    assert [entry["fraud"]["risk_level"] for entry in by_id.values()] == ["unknown", "unknown", "high", "unknown"]
     suspicious = by_id["CLM-SYN-003"]
     assert suspicious["fraud"]["score"] == 0.75
     assert not suspicious["fraud"]["confirmed_fraud"]
@@ -115,7 +115,7 @@ def test_official_analyses_validate_and_do_not_open_label_files(monkeypatch):
     assert {item["code"] for item in suspicious["fraud"]["signal_details"]} == {
         "amount_discrepancy", "estimate_precedes_incident",
     }
-    assert any(item["code"] == "unconfirmed_document_reuse" for item in suspicious["consistency"]["findings"])
+    assert all(item["code"] != "unconfirmed_document_reuse" for item in suspicious["consistency"]["findings"])
     assert suspicious["consistency"]["status"] == "inconsistent"
     excluded = by_id["CLM-SYN-004"]
     assert [item["clause_id"] for item in excluded["contract"]["retrieval"]] == ["C-02", "C-03"]
@@ -271,7 +271,7 @@ def example_records():
     return [
         source_record("incident_type", "form_field", "collision", number=1),
         source_record("incident_date", "form_field", "2026-09-02", number=2),
-        source_record("incident_description", "form_field", "Lateral impact while parking.", number=3),
+        source_record("incident_description", "form_field", "A van hit the left front door while parking.", number=3),
         source_record("declared_amount_eur", "form_field", "2500.00", number=4),
         source_record("repair_scope", "txt_field", "Left front door", number=5),
         source_record("estimate_date", "txt_field", "2026-09-02", number=6),
@@ -290,7 +290,7 @@ def test_actual_detector_zone_may_conflict_but_svg_caption_is_never_inference():
     assert not score_fraud(illustrated, {}, config)["signals"]
     observed, = score_fraud(measured, {}, config)["signal_details"]
     assert observed["code"] == "damage_zone_conflict"
-    assert observed["evidence_ids"] == ["ev-5", "ev-9"]
+    assert set(observed["evidence_ids"]) == {"ev-3", "ev-5", "ev-9"}
     weak = replace(config, detector_min_confidence=0.9)
     assert not score_fraud(compare_observations([*rows, detector], weak), {}, weak)["signals"]
 

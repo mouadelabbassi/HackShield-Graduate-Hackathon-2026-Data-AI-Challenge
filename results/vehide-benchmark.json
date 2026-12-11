@@ -1,0 +1,595 @@
+{
+  "source_run": "20261210-230255-03c269",
+  "source_manifest_sha256": "20b3085f5fc61d744379e95538c1bafba94b6baf07420e8b01d8147881ac2b1e",
+  "source_artifacts_verified": [
+    "best.onnx",
+    "best.pt",
+    "class_mapping.json",
+    "inference_config.json",
+    "last.pt",
+    "metrics.json",
+    "onnx_parity.json",
+    "preprocessing.json",
+    "selection.json",
+    "training_config.json",
+    "training_provenance.json",
+    "vehide_detector.py"
+  ],
+  "source_checkpoint_sha256": "7727756f1a6df803e366a94d59ef74e1a1b4a1d7b91a2d4c956f7c05f7aa9541",
+  "onnx_sha256": "7ffd291a532ba6dbb955b4d342a16b437ddd279cea0de2e3718d5809d9a7f770",
+  "model_revision": "9c66fa85bf3dbcbeca63d45a637dfbf4417f0a0385893c13f270115d9e65212e",
+  "training": {
+    "balanced": true,
+    "epochs": 60,
+    "fit_extra_sha": "e7949580ec3fd0012c917d5e3241e4b8f07c5b133817206b41afdd17d9a14872",
+    "image_size": 768,
+    "mask_ratio": 4,
+    "model_yaml": "yolo11m-seg.yaml",
+    "random_initialization": true,
+    "seed": 42,
+    "smoke": false,
+    "split_sha256": "0f8492d4135acec9160fe005d7f6c8d6dbc5e6ae3ed6f612c7062154f5e70607",
+    "train_annotation_sha256": "66b0ad04972311b2fdd3f8d78383e7ab3875beb78432997687092f0bbf6d8028",
+    "ultralytics": "8.4.231",
+    "runtime_wrapper_seconds": 22137.399233594002,
+    "final_epoch_log_seconds": 22061.2,
+    "epoch_log_rows": 60,
+    "fit_images_before_balancing": 10422,
+    "development_images": 1158
+  },
+  "frozen_inference": {
+    "development_constraint_met": false,
+    "max_det": 100,
+    "profile": {
+      "imgsz": 768,
+      "method": "plain",
+      "nms": 0.7
+    },
+    "score_floor": 0.01,
+    "score_semantics": "uncalibrated detector score",
+    "thresholds": {
+      "0": 0.2,
+      "1": 0.2,
+      "2": 0.2,
+      "3": 0.2,
+      "4": 0.2,
+      "5": 0.2,
+      "6": 0.2
+    }
+  },
+  "frozen_preprocessing": {
+    "coordinates": "xyxy pixels of provided RGB image",
+    "input": "EXIF-oriented Pillow RGB",
+    "max_det": 100,
+    "max_longest_edge": 1600
+  },
+  "class_mapping": {
+    "0": {
+      "canonical": "broken_light",
+      "source": "be_den"
+    },
+    "1": {
+      "canonical": "missing_component",
+      "source": "mat_bo_phan"
+    },
+    "2": {
+      "canonical": "dent",
+      "source": "mop_lom"
+    },
+    "3": {
+      "canonical": "tear",
+      "source": "rach"
+    },
+    "4": {
+      "canonical": "hole",
+      "source": "thung"
+    },
+    "5": {
+      "canonical": "paint_scratch",
+      "source": "tray_son"
+    },
+    "6": {
+      "canonical": "broken_glass",
+      "source": "vo_kinh"
+    }
+  },
+  "kaggle_onnx_parity": {
+    "passed": true,
+    "images": 16,
+    "matched_detections": 22,
+    "criteria": {
+      "box_iou_min": 0.98,
+      "mask_iou_min": 0.95,
+      "score_delta_max": 0.005
+    },
+    "failures": []
+  },
+  "holdout": {
+    "images": 2322,
+    "excluded": 2,
+    "near_duplicate_screen_count": 86,
+    "inference_ms_per_image": 146.275759584405,
+    "ap": {
+      "bbox": {
+        "map50": 0.4182562161704007,
+        "map50_95": 0.2603709764634212
+      },
+      "segm": {
+        "map50": 0.3745026411024592,
+        "map50_95": 0.1999298159117778
+      }
+    },
+    "operating": {
+      "box": {
+        "precision": 0.4620447564721369,
+        "recall": 0.3492537313432836,
+        "f1": 0.3978088401964488,
+        "tp": 2106,
+        "fp": 2452,
+        "fn": 3924
+      },
+      "mask": {
+        "precision": 0.42694164107064503,
+        "recall": 0.3227197346600332,
+        "f1": 0.3675859463543634,
+        "tp": 1946,
+        "fp": 2612,
+        "fn": 4084
+      }
+    }
+  },
+  "kaggle_single_image_latency_memory": {
+    "0": {
+      "batch": 1,
+      "checkpoint_bytes": 45172278,
+      "cpu_peak_rss_bytes_sampled": 3248898048,
+      "cpu_rss_bytes_before_measurement": 3248893952,
+      "device": "0",
+      "dtype": "float32",
+      "gpu": "Tesla T4",
+      "gpu_peak_allocated_bytes": 276098560,
+      "gpu_peak_reserved_bytes": 381681664,
+      "p50_ms": 77.86137499715551,
+      "p95_ms": 82.41087749756844,
+      "samples": 8,
+      "torch_cpu_threads": 3
+    },
+    "cpu": {
+      "batch": 1,
+      "checkpoint_bytes": 45172278,
+      "cpu_peak_rss_bytes_sampled": 3463610368,
+      "cpu_rss_bytes_before_measurement": 3388096512,
+      "device": "cpu",
+      "dtype": "float32",
+      "p50_ms": 1082.9919254993001,
+      "p95_ms": 1178.7886013977186,
+      "samples": 8,
+      "torch_cpu_threads": 3
+    }
+  },
+  "local_cpu_integration": {
+    "environment": {
+      "python": "3.14.0",
+      "platform": "Windows",
+      "provider": "CPUExecutionProvider",
+      "onnx": "1.23.2",
+      "onnxruntime": "1.31.0",
+      "torch": "2.15.0+cpu",
+      "ultralytics": "8.4.231",
+      "cpu": "Intel Core i5-1135G7"
+    },
+    "model": {
+      "status": "configured",
+      "model_id": "vericlaim-vehide-yolo11m-scratch",
+      "revision": "9c66fa85bf3dbcbeca63d45a637dfbf4417f0a0385893c13f270115d9e65212e",
+      "device": "cpu",
+      "format": "onnx",
+      "manifest_sha256": "f6fb8de8c61b16e6ed3f49919e22fae611e6cf90e30aa641969a793273152c4a",
+      "message": "Bundle checksums verified. See attachment results for inference status.",
+      "evaluation": {
+        "images": 2322,
+        "split": "VehiDE audited holdout",
+        "metrics": {
+          "box_map50": 0.4182562161704007,
+          "box_map50_95": 0.2603709764634212,
+          "mask_map50": 0.3745026411024592,
+          "mask_map50_95": 0.1999298159117778,
+          "box_precision": 0.4620447564721369,
+          "box_recall": 0.3492537313432836,
+          "mask_precision": 0.42694164107064503,
+          "mask_recall": 0.3227197346600332
+        },
+        "development_gate_passed": false,
+        "excluded": 2,
+        "near_duplicate_screen_count": 86
+      }
+    },
+    "coverage_of_canonical_labels": [
+      "broken_glass",
+      "broken_light",
+      "dent",
+      "hole",
+      "missing_component",
+      "paint_scratch",
+      "tear"
+    ],
+    "successful_empty_rasters": 1,
+    "multi_damage_label_rasters": 1,
+    "standalone_cold_seconds": 11.353324399911799,
+    "standalone_warm_seconds": {
+      "samples": 5,
+      "mean": 1.3988065200159325,
+      "median": 1.4251689000520855,
+      "p95": 1.5752033999888226
+    },
+    "below_threshold_candidates": {
+      "357d0b2105dee9f0b73290d491766fff8e27b4aa4482abb9337b896f625d664b": 30,
+      "e013bf28e0aa541adc3f7bb37081674c342a29c27dae56d3226d77b0472bc6b8": 34,
+      "c791c5547d5ba012c5a8bf958d45490860a36262313a95f07312d30cb7319ba4": 53,
+      "a702be9fea908c707ec21b9fefed31b0913e0b4bb92b4f47dd9838baa0de954b": 11,
+      "8ede502fe8712524ebc80106e29d917bb5191e85a957e0e5787f51902790a847": 19,
+      "055130e0af5c624435546a7690f9a74e37771ce2aa38442235b0832a7afe29ef": 29
+    },
+    "raster_end_to_end_seconds": {
+      "samples": 6,
+      "mean": 14.027897516672965,
+      "median": 14.038004150032066,
+      "p95": 16.073501399951056
+    },
+    "hourly_compute_assumption_eur": 0.1,
+    "explicit_external_api_cost_eur": 0,
+    "memory_method": "process-tree RSS sampled every 15 ms, with possible shared-page duplication",
+    "official": [
+      {
+        "manifest": "claim.json",
+        "identical_to_unconfigured": true,
+        "seconds": 1.4058908999431878,
+        "outcomes": {
+          "CLM-DEMO-001": "human_review"
+        },
+        "sourced_citations": true,
+        "raster_inferences": 0
+      },
+      {
+        "manifest": "claims.json",
+        "identical_to_unconfigured": true,
+        "seconds": 1.8754997999640182,
+        "outcomes": {
+          "CLM-SYN-001": "covered",
+          "CLM-SYN-002": "human_review",
+          "CLM-SYN-003": "human_review",
+          "CLM-SYN-004": "not_covered"
+        },
+        "sourced_citations": true,
+        "raster_inferences": 0
+      }
+    ],
+    "raster_cases": [
+      {
+        "image_sha256": "357d0b2105dee9f0b73290d491766fff8e27b4aa4482abb9337b896f625d664b",
+        "input": "authorized_dataset_image",
+        "inference": "completed",
+        "decision": "human_review",
+        "citation_validation": "valid",
+        "end_to_end_seconds": 15.593693100032397,
+        "image_worker_seconds": 13.815970700001344,
+        "sampled_process_tree_peak_rss_mib": 844.328125,
+        "estimated_compute_eur": 0.0004331581416675666,
+        "detections": [
+          {
+            "evidence_id": "ev-f775ebb68ff079081a0f55759a732041839388252b35de983a2b40025d2c4e08",
+            "source_ref": "attachments/0/damage.jpg#region=1",
+            "score": 0.6822947263717651,
+            "label": "missing_component",
+            "box_xyxy": [
+              0.0,
+              36.40047836303711,
+              705.91064453125,
+              432.52081298828125
+            ],
+            "contour_points": 64
+          },
+          {
+            "evidence_id": "ev-b7ef06690d4d64ade4d6d262b511209915a6885d3603cd57bfc162e03edfa03b",
+            "source_ref": "attachments/0/damage.jpg#region=2",
+            "score": 0.3039684295654297,
+            "label": "hole",
+            "box_xyxy": [
+              1.1397361755371094,
+              417.4307556152344,
+              146.30484008789062,
+              500.048583984375
+            ],
+            "contour_points": 64
+          },
+          {
+            "evidence_id": "ev-2b3de7b1b275a8eea8869564d08f4f2d74ab20d1894b50e87ef5185866dc385f",
+            "source_ref": "attachments/0/damage.jpg#region=3",
+            "score": 0.25670862197875977,
+            "label": "paint_scratch",
+            "box_xyxy": [
+              0.9220600128173828,
+              422.98858642578125,
+              166.34046936035156,
+              598.9382934570312
+            ],
+            "contour_points": 64
+          }
+        ],
+        "checks": {
+          "inference_status": true,
+          "advisory_review": true,
+          "citation_support": true,
+          "detector_not_a_decision_or_fraud_premise": true,
+          "count_and_provenance": true,
+          "same_inference": true,
+          "bounded_and_grounded_contours": true
+        }
+      },
+      {
+        "image_sha256": "e013bf28e0aa541adc3f7bb37081674c342a29c27dae56d3226d77b0472bc6b8",
+        "input": "authorized_dataset_image",
+        "inference": "completed",
+        "decision": "human_review",
+        "citation_validation": "valid",
+        "end_to_end_seconds": 15.865512999938801,
+        "image_worker_seconds": 14.114967000088654,
+        "sampled_process_tree_peak_rss_mib": 839.3359375,
+        "estimated_compute_eur": 0.0004407086944427445,
+        "detections": [
+          {
+            "evidence_id": "ev-b5da4bd836d65ebc414ea1b1cfea78c97cc1f6f7d3ac60c0adff7fd0ef69b588",
+            "source_ref": "attachments/0/damage.jpg#region=1",
+            "score": 0.35492759943008423,
+            "label": "broken_light",
+            "box_xyxy": [
+              245.51589965820312,
+              249.38336181640625,
+              695.7020263671875,
+              351.7887268066406
+            ],
+            "contour_points": 64
+          },
+          {
+            "evidence_id": "ev-d69e43263d761929047c91ece96197c8c1ad1c14b7cc13de28718375c9327e1d",
+            "source_ref": "attachments/0/damage.jpg#region=2",
+            "score": 0.22053828835487366,
+            "label": "broken_light",
+            "box_xyxy": [
+              533.2958984375,
+              257.3768615722656,
+              690.7103881835938,
+              340.49517822265625
+            ],
+            "contour_points": 64
+          }
+        ],
+        "checks": {
+          "inference_status": true,
+          "advisory_review": true,
+          "citation_support": true,
+          "detector_not_a_decision_or_fraud_premise": true,
+          "count_and_provenance": true,
+          "same_inference": true,
+          "bounded_and_grounded_contours": true
+        }
+      },
+      {
+        "image_sha256": "c791c5547d5ba012c5a8bf958d45490860a36262313a95f07312d30cb7319ba4",
+        "input": "authorized_dataset_image",
+        "inference": "completed",
+        "decision": "human_review",
+        "citation_validation": "valid",
+        "end_to_end_seconds": 16.073501399951056,
+        "image_worker_seconds": 14.405972399981692,
+        "sampled_process_tree_peak_rss_mib": 856.9140625,
+        "estimated_compute_eur": 0.0004464861499986404,
+        "detections": [
+          {
+            "evidence_id": "ev-21c0408a94cede764d04fdcfec72a593d95138865146d3ea9ce81daa510c5fd2",
+            "source_ref": "attachments/0/damage.jpg#region=1",
+            "score": 0.22083419561386108,
+            "label": "dent",
+            "box_xyxy": [
+              232.39569091796875,
+              569.350830078125,
+              519.5736083984375,
+              884.187744140625
+            ],
+            "contour_points": 64
+          }
+        ],
+        "checks": {
+          "inference_status": true,
+          "advisory_review": true,
+          "citation_support": true,
+          "detector_not_a_decision_or_fraud_premise": true,
+          "count_and_provenance": true,
+          "same_inference": true,
+          "bounded_and_grounded_contours": true
+        }
+      },
+      {
+        "image_sha256": "a702be9fea908c707ec21b9fefed31b0913e0b4bb92b4f47dd9838baa0de954b",
+        "input": "authorized_dataset_image",
+        "inference": "completed",
+        "decision": "human_review",
+        "citation_validation": "valid",
+        "end_to_end_seconds": 12.236477800062858,
+        "image_worker_seconds": 10.835522899986245,
+        "sampled_process_tree_peak_rss_mib": 835.44140625,
+        "estimated_compute_eur": 0.0003399021611128572,
+        "detections": [
+          {
+            "evidence_id": "ev-14c62a34f99c814c90081d49fa3d33a1252c68c59940f23305308122ab5dc92a",
+            "source_ref": "attachments/0/damage.jpg#region=1",
+            "score": 0.3299293518066406,
+            "label": "tear",
+            "box_xyxy": [
+              94.19664001464844,
+              22.909229278564453,
+              627.0986328125,
+              412.7416076660156
+            ],
+            "contour_points": 64
+          },
+          {
+            "evidence_id": "ev-40eed68fc4c8f4872d7c26bb2ec4a8d83eb36b1031c9c086a4f10b91be45e54a",
+            "source_ref": "attachments/0/damage.jpg#region=2",
+            "score": 0.2132028043270111,
+            "label": "tear",
+            "box_xyxy": [
+              177.80450439453125,
+              67.68328857421875,
+              698.4951171875,
+              404.92193603515625
+            ],
+            "contour_points": 64
+          }
+        ],
+        "checks": {
+          "inference_status": true,
+          "advisory_review": true,
+          "citation_support": true,
+          "detector_not_a_decision_or_fraud_premise": true,
+          "count_and_provenance": true,
+          "same_inference": true,
+          "bounded_and_grounded_contours": true
+        }
+      },
+      {
+        "image_sha256": "8ede502fe8712524ebc80106e29d917bb5191e85a957e0e5787f51902790a847",
+        "input": "authorized_dataset_image",
+        "inference": "completed",
+        "decision": "human_review",
+        "citation_validation": "valid",
+        "end_to_end_seconds": 11.915884600020945,
+        "image_worker_seconds": 10.449389400077052,
+        "sampled_process_tree_peak_rss_mib": 821.4140625,
+        "estimated_compute_eur": 0.00033099679444502627,
+        "detections": [
+          {
+            "evidence_id": "ev-4eedc909deb06ce1849346261008c2fca39827373caa4c65260cea73ad6a81ff",
+            "source_ref": "attachments/0/damage.jpg#region=1",
+            "score": 0.7787292003631592,
+            "label": "broken_glass",
+            "box_xyxy": [
+              268.45513916015625,
+              0.8526802062988281,
+              377.67156982421875,
+              148.07977294921875
+            ],
+            "contour_points": 64
+          }
+        ],
+        "checks": {
+          "inference_status": true,
+          "advisory_review": true,
+          "citation_support": true,
+          "detector_not_a_decision_or_fraud_premise": true,
+          "count_and_provenance": true,
+          "same_inference": true,
+          "bounded_and_grounded_contours": true
+        }
+      },
+      {
+        "image_sha256": "055130e0af5c624435546a7690f9a74e37771ce2aa38442235b0832a7afe29ef",
+        "input": "authorized_dataset_image",
+        "inference": "completed",
+        "decision": "human_review",
+        "citation_validation": "valid",
+        "end_to_end_seconds": 12.482315200031735,
+        "image_worker_seconds": 11.029328500037082,
+        "sampled_process_tree_peak_rss_mib": 827.39453125,
+        "estimated_compute_eur": 0.0003467309777786593,
+        "detections": [],
+        "checks": {
+          "inference_status": true,
+          "advisory_review": true,
+          "citation_support": true,
+          "detector_not_a_decision_or_fraud_premise": true,
+          "count_and_provenance": true,
+          "same_inference": true,
+          "bounded_and_grounded_contours": true
+        }
+      },
+      {
+        "image_sha256": "f9f61c46630ddbb7ebbc656ee2a540b44b7a45d134a7fb1f6b5cc264a507bcad",
+        "input": "corrupted_control",
+        "inference": "input_rejected",
+        "decision": "human_review",
+        "citation_validation": "valid",
+        "end_to_end_seconds": 1.8550684000365436,
+        "image_worker_seconds": 0.4401350000407547,
+        "sampled_process_tree_peak_rss_mib": 77.6328125,
+        "estimated_compute_eur": 5.1529677778792876e-05,
+        "detections": [],
+        "checks": {
+          "inference_status": true,
+          "advisory_review": true,
+          "citation_support": true,
+          "detector_not_a_decision_or_fraud_premise": true,
+          "count_and_provenance": true,
+          "same_inference": true,
+          "bounded_and_grounded_contours": true
+        }
+      }
+    ],
+    "deterministic_observations_across_two_runs": true,
+    "fallbacks": {
+      "no_model": {
+        "inference": {
+          "status": "unavailable",
+          "detection_count": 0,
+          "model_id": null,
+          "revision": null
+        },
+        "decision": "human_review",
+        "citation_validation": "valid",
+        "seconds": 1.8602250000694767
+      },
+      "cuda_provider_unavailable": {
+        "inference": {
+          "status": "unavailable",
+          "detection_count": 0,
+          "model_id": "vericlaim-vehide-yolo11m-scratch",
+          "revision": "9c66fa85bf3dbcbeca63d45a637dfbf4417f0a0385893c13f270115d9e65212e"
+        },
+        "decision": "human_review",
+        "citation_validation": "valid",
+        "seconds": 7.348535600001924
+      }
+    },
+    "automatic_decision_controls": {
+      "batch_seconds": 55.99448280001525,
+      "with_and_without_detector": [
+        {
+          "outcome": "covered",
+          "real_detections": 3,
+          "amounts_unchanged": true,
+          "risk_unchanged": true,
+          "decision_reasons_unchanged": true,
+          "citation_valid": true
+        },
+        {
+          "outcome": "not_covered",
+          "real_detections": 3,
+          "amounts_unchanged": true,
+          "risk_unchanged": true,
+          "decision_reasons_unchanged": true,
+          "citation_valid": true
+        }
+      ]
+    }
+  },
+  "local_browser": {
+    "fixture_count": 5,
+    "real_file_submitted_via_form": true,
+    "source_download": true,
+    "overlay_and_provenance": true,
+    "review_history_entries": 1,
+    "audit_preserves_automated_proposal": true,
+    "vision_and_decision_benchmarks_separated": true
+  },
+  "scope": "Historical local integration on six authorized VehiDE development images and one corrupted control. Kaggle holdout metrics are a separate reported experiment. The official decisions recorded under local_cpu_integration predate the stricter payment grounding; use results/evaluation.json for current policy outcomes."
+}

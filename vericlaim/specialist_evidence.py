@@ -7,6 +7,7 @@ from urllib.parse import quote
 from .evidence import EvidenceError, encode_evidence_json, validate_specialist_records
 from .models import Attachment, Issue
 from .specialists import Observation, SpecialistOutput
+from .specialists.audio import valid_segment
 from .specialists.document import FIELD_NAMES
 from .specialists.image import DamageDetection, DamageDetector, valid_detection
 
@@ -19,6 +20,7 @@ ATTACHMENT_METHODS = {
     "image/svg+xml": {"synthetic_svg_metadata"},
     "image/png": {"raster_preprocessing", "vehicle_detector"},
     "image/jpeg": {"raster_preprocessing", "vehicle_detector"},
+    "audio/wav": {"whisper_segment"},
 }
 METHOD_DESCRIPTIONS = {
     "form_field": "Field declared in the claim form.",
@@ -28,8 +30,10 @@ METHOD_DESCRIPTIONS = {
     "synthetic_svg_metadata": "Text read from synthetic SVG metadata.",
     "raster_preprocessing": "Dimensions measured during raster preprocessing.",
     "vehicle_detector": "Region proposed by the configured vehicle-damage detector.",
+    "whisper_segment": "Machine-transcribed statement. Its content is unverified.",
 }
-CONFIDENCE_BASIS = {"pdf_ocr": "minimum_ocr_word_score", "vehicle_detector": "detector_score"}
+CONFIDENCE_BASIS = {"pdf_ocr": "minimum_ocr_word_score", "vehicle_detector": "detector_score",
+                    "whisper_segment": "transcript_quality_gate"}
 
 
 def valid_document_field(key: str, value: object) -> bool:
@@ -49,6 +53,8 @@ def valid_document_field(key: str, value: object) -> bool:
 
 def valid_attachment_finding(observation: Observation) -> bool:
     locator, method, attributes = observation.locator, observation.method, observation.attributes
+    if method == "whisper_segment":
+        return valid_segment(locator, attributes) and observation.confidence == (0.0 if attributes["uncertain"] else 1.0)
     if method in {"txt_field", "pdf_text", "pdf_ocr"}:
         if method == "txt_field":
             pattern = r"line=[1-9][0-9]*"
@@ -137,7 +143,7 @@ def specialist_records(
             ):
                 raise EvidenceError("invalid_provenance", "Observation is unsupported by the verified source.")
             source_ref = quote(attachment.source_ref) + "#" + observation.locator
-            source_type = "pdf" if producer == "document" else "image"
+            source_type = "pdf" if producer == "document" else producer
         identity = encode_evidence_json([
             claim_id, producer, source_ref, method, attachment.sha256 if attachment else None,
             observation.confidence, observation.attributes,

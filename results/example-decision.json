@@ -1,39 +1,42 @@
 {
   "claim_id": "CLM-SYN-001",
-  "outcome": "covered",
-  "explanation": "The supported collision occurred during the policy period and the repair evidence is consistent.",
+  "outcome": "human_review",
+  "explanation": "A material evidence requirement or comparison remains unresolved.",
   "reasons": [
     {
-      "code": "collision_covered",
+      "code": "incomplete_evidence",
+      "evidence_ids": [
+        "ev-f54a900f5f76b9833befd4719e9650bde1fd87cf89fecfe7d198819225192e2f",
+        "ev-a717225c268d780431d8f36a0675c10d23c3d14d238c7683a784a1a45c6ce5bb",
+        "ev-3d416bdd6395759c401440b664d5fbecc0af7effa0901cbff3a19b9f6de6da05",
+        "ev-e1c01b337de0c807a35a0af3d641085ea822b1d8ddf92bfea241a81f3e13f0e5"
+      ],
+      "explanation": "A material evidence requirement or comparison remains unresolved."
+    },
+    {
+      "code": "fraud_assessment_incomplete",
+      "evidence_ids": [
+        "ev-f54a900f5f76b9833befd4719e9650bde1fd87cf89fecfe7d198819225192e2f",
+        "ev-e1c01b337de0c807a35a0af3d641085ea822b1d8ddf92bfea241a81f3e13f0e5"
+      ],
+      "explanation": "The available evidence is insufficient to complete the fraud assessment."
+    },
+    {
+      "code": "collision_policy_in_force",
       "evidence_ids": [
         "ev-d683514948cbc933c24effb1d537dd1412f1f94d5256502269b640e9162f57c6",
-        "ev-f54a900f5f76b9833befd4719e9650bde1fd87cf89fecfe7d198819225192e2f",
         "ev-e1c01b337de0c807a35a0af3d641085ea822b1d8ddf92bfea241a81f3e13f0e5",
-        "ev-a717225c268d780431d8f36a0675c10d23c3d14d238c7683a784a1a45c6ce5bb",
         "ev-03af7e897c90cb6bdd24dd27d98855ff2f002c1bad6d56840b3c076bd8e40106",
         "ev-09ffcc98005dd56742435b771e512e3b60f6ca7651e11c3527bdbb00c9feaae4",
         "ev-d60c608d2cc8f19e555ac1920ba97b4f613b1180dca4d4af3375e203d3021826",
-        "ev-71f2cb78763cf0bd5ee7992013a30c2e4b4cbacd4f2554a655d4abcb33817391",
-        "ev-3d416bdd6395759c401440b664d5fbecc0af7effa0901cbff3a19b9f6de6da05",
-        "ev-b50ebf7f0757cd3debd07f21e0348ae4b2aaa4281a63fe47037d6f21ec97f6ab"
+        "ev-71f2cb78763cf0bd5ee7992013a30c2e4b4cbacd4f2554a655d4abcb33817391"
       ],
-      "explanation": "The supported collision occurred during the policy period and the repair evidence is consistent."
-    },
-    {
-      "code": "estimate_less_deductible",
-      "evidence_ids": [
-        "ev-bdb2d8ae7e87699095e39ddbc530e46ec446bc924dd6c3d3345d637789462c24",
-        "ev-e5b9f560b4e3af1302e81dd17a7e35f6667d25cac4f9bfbada7cb69b797db848",
-        "ev-341f343cbc204cfa7ca22c5be34f3b47492ae45803afc1bb50ff8a08f0deb6c7",
-        "ev-548615f6e55ed06842073062836d17c95868919c45c69ea764d2ab55d6a6c3e5",
-        "ev-3d416bdd6395759c401440b664d5fbecc0af7effa0901cbff3a19b9f6de6da05"
-      ],
-      "explanation": "Subtracting the registered deductible from the supported repair subtotal gives the estimated net amount."
+      "explanation": "The policy lists collision coverage and was active on the reported date."
     }
   ],
-  "route": "automatic",
+  "route": "human_review",
   "decision_confidence": {
-    "level": "established",
+    "level": "insufficient",
     "basis": "required_policy_and_evidence_checks"
   },
   "applicable_clauses": [
@@ -55,7 +58,7 @@
       "source_ref": "synthetic-dataset/contracts/auto-policy-synthetic.md#L19-L21",
       "policy_edition_id": "291b1780be0c4e6a10bb3c46fbd606b7bf3a293183cd82c9ebcf7a191cf4f500",
       "applicability_status": "bound",
-      "used_in_decision": true
+      "used_in_decision": false
     },
     {
       "evidence_id": "ev-f54a900f5f76b9833befd4719e9650bde1fd87cf89fecfe7d198819225192e2f",
@@ -70,20 +73,29 @@
   ],
   "supporting_evidence": [
     {
-      "evidence_id": "ev-d683514948cbc933c24effb1d537dd1412f1f94d5256502269b640e9162f57c6",
+      "evidence_id": "ev-f54a900f5f76b9833befd4719e9650bde1fd87cf89fecfe7d198819225192e2f",
       "source_type": "contract",
-      "source_ref": "synthetic-dataset/contracts/auto-policy-synthetic.md#L3-L5",
+      "source_ref": "synthetic-dataset/contracts/auto-policy-synthetic.md#L11-L13",
       "producer": "contract_rag",
       "extraction_method": "contract_clause",
       "confidence": 1.0,
       "confidence_basis": "literal_observation"
     },
     {
-      "evidence_id": "ev-f54a900f5f76b9833befd4719e9650bde1fd87cf89fecfe7d198819225192e2f",
-      "source_type": "contract",
-      "source_ref": "synthetic-dataset/contracts/auto-policy-synthetic.md#L11-L13",
-      "producer": "contract_rag",
-      "extraction_method": "contract_clause",
+      "evidence_id": "ev-a717225c268d780431d8f36a0675c10d23c3d14d238c7683a784a1a45c6ce5bb",
+      "source_type": "form",
+      "source_ref": "synthetic-dataset/claims.json#/0/incident/description",
+      "producer": "form",
+      "extraction_method": "form_field",
+      "confidence": 1.0,
+      "confidence_basis": "literal_observation"
+    },
+    {
+      "evidence_id": "ev-3d416bdd6395759c401440b664d5fbecc0af7effa0901cbff3a19b9f6de6da05",
+      "source_type": "pdf",
+      "source_ref": "sample-claim/repair-estimate.txt#line=4",
+      "producer": "document",
+      "extraction_method": "txt_field",
       "confidence": 1.0,
       "confidence_basis": "literal_observation"
     },
@@ -97,11 +109,11 @@
       "confidence_basis": "literal_observation"
     },
     {
-      "evidence_id": "ev-a717225c268d780431d8f36a0675c10d23c3d14d238c7683a784a1a45c6ce5bb",
-      "source_type": "form",
-      "source_ref": "synthetic-dataset/claims.json#/0/incident/description",
-      "producer": "form",
-      "extraction_method": "form_field",
+      "evidence_id": "ev-d683514948cbc933c24effb1d537dd1412f1f94d5256502269b640e9162f57c6",
+      "source_type": "contract",
+      "source_ref": "synthetic-dataset/contracts/auto-policy-synthetic.md#L3-L5",
+      "producer": "contract_rag",
+      "extraction_method": "contract_clause",
       "confidence": 1.0,
       "confidence_basis": "literal_observation"
     },
@@ -142,20 +154,11 @@
       "confidence_basis": "literal_observation"
     },
     {
-      "evidence_id": "ev-3d416bdd6395759c401440b664d5fbecc0af7effa0901cbff3a19b9f6de6da05",
-      "source_type": "pdf",
-      "source_ref": "sample-claim/repair-estimate.txt#line=4",
-      "producer": "document",
-      "extraction_method": "txt_field",
-      "confidence": 1.0,
-      "confidence_basis": "literal_observation"
-    },
-    {
-      "evidence_id": "ev-b50ebf7f0757cd3debd07f21e0348ae4b2aaa4281a63fe47037d6f21ec97f6ab",
-      "source_type": "pdf",
-      "source_ref": "sample-claim/repair-estimate.txt#line=6",
-      "producer": "document",
-      "extraction_method": "txt_field",
+      "evidence_id": "ev-2f2bf991a9fc561cb9660dcd2485358f21ef35e4db2d5d91ac78854ec566c174",
+      "source_type": "image",
+      "source_ref": "sample-claim/damage-left-side.svg#/svg/title[1]",
+      "producer": "image",
+      "extraction_method": "synthetic_svg_metadata",
       "confidence": 1.0,
       "confidence_basis": "literal_observation"
     },
@@ -167,73 +170,18 @@
       "extraction_method": "contract_clause",
       "confidence": 1.0,
       "confidence_basis": "literal_observation"
-    },
-    {
-      "evidence_id": "ev-e5b9f560b4e3af1302e81dd17a7e35f6667d25cac4f9bfbada7cb69b797db848",
-      "source_type": "contract",
-      "source_ref": "synthetic-dataset/policies.json#/0/deductible_eur",
-      "producer": "policy_registry",
-      "extraction_method": "synthetic_policy_field",
-      "confidence": 1.0,
-      "confidence_basis": "literal_observation"
-    },
-    {
-      "evidence_id": "ev-341f343cbc204cfa7ca22c5be34f3b47492ae45803afc1bb50ff8a08f0deb6c7",
-      "source_type": "pdf",
-      "source_ref": "sample-claim/repair-estimate.txt#line=5",
-      "producer": "document",
-      "extraction_method": "txt_field",
-      "confidence": 1.0,
-      "confidence_basis": "literal_observation"
-    },
-    {
-      "evidence_id": "ev-548615f6e55ed06842073062836d17c95868919c45c69ea764d2ab55d6a6c3e5",
-      "source_type": "form",
-      "source_ref": "synthetic-dataset/claims.json#/0/estimated_amount_eur",
-      "producer": "form",
-      "extraction_method": "form_field",
-      "confidence": 1.0,
-      "confidence_basis": "literal_observation"
-    },
-    {
-      "evidence_id": "ev-2f2bf991a9fc561cb9660dcd2485358f21ef35e4db2d5d91ac78854ec566c174",
-      "source_type": "image",
-      "source_ref": "sample-claim/damage-left-side.svg#/svg/title[1]",
-      "producer": "image",
-      "extraction_method": "synthetic_svg_metadata",
-      "confidence": 1.0,
-      "confidence_basis": "literal_observation"
-    },
-    {
-      "evidence_id": "ev-9a985fd5512c040c3ba29552cf05bac4c06fa62a2802d6c3352f46646ca6c851",
-      "source_type": "pdf",
-      "source_ref": "sample-claim/repair-estimate.txt#line=2",
-      "producer": "document",
-      "extraction_method": "txt_field",
-      "confidence": 1.0,
-      "confidence_basis": "literal_observation"
-    },
-    {
-      "evidence_id": "ev-b7599278846330b7f804a37a5ecf6b7e0d4efbea121cb87e33ec4ffbbcfb5463",
-      "source_type": "pdf",
-      "source_ref": "sample-claim/repair-estimate.txt#line=3",
-      "producer": "document",
-      "extraction_method": "txt_field",
-      "confidence": 1.0,
-      "confidence_basis": "literal_observation"
     }
   ],
   "fraud": {
-    "risk_level": "low",
-    "assessment_status": "assessed",
-    "decision_risk_score": 0.0,
+    "risk_level": "unknown",
+    "assessment_status": "insufficient_evidence",
+    "decision_risk_score": null,
     "confirmed_fraud": false,
     "review_threshold": 0.65,
-    "assessed_dimensions": [
-      "amount",
-      "chronology"
-    ],
+    "assessed_dimensions": [],
     "unassessed_dimensions": [
+      "amount",
+      "chronology",
       "damage_consistency",
       "document_reuse"
     ],
@@ -256,32 +204,32 @@
         "ev-2f2bf991a9fc561cb9660dcd2485358f21ef35e4db2d5d91ac78854ec566c174"
       ],
       "details": {}
-    }
-  ],
-  "advisory_findings": [
+    },
     {
-      "code": "unconfirmed_document_reuse",
-      "kind": "advisory",
-      "material": false,
+      "code": "estimate_incident_link_unverified",
+      "kind": "uncertain",
+      "material": true,
       "evidence_ids": [
-        "ev-9a985fd5512c040c3ba29552cf05bac4c06fa62a2802d6c3352f46646ca6c851",
-        "ev-b7599278846330b7f804a37a5ecf6b7e0d4efbea121cb87e33ec4ffbbcfb5463",
-        "ev-3d416bdd6395759c401440b664d5fbecc0af7effa0901cbff3a19b9f6de6da05",
-        "ev-341f343cbc204cfa7ca22c5be34f3b47492ae45803afc1bb50ff8a08f0deb6c7",
-        "ev-b50ebf7f0757cd3debd07f21e0348ae4b2aaa4281a63fe47037d6f21ec97f6ab"
+        "ev-a717225c268d780431d8f36a0675c10d23c3d14d238c7683a784a1a45c6ce5bb",
+        "ev-3d416bdd6395759c401440b664d5fbecc0af7effa0901cbff3a19b9f6de6da05"
       ],
-      "details": {
-        "relevant_peer_count": 1
-      }
+      "details": {}
+    },
+    {
+      "code": "missing_relevant_estimate",
+      "kind": "missing",
+      "material": true,
+      "evidence_ids": [
+        "ev-e1c01b337de0c807a35a0af3d641085ea822b1d8ddf92bfea241a81f3e13f0e5"
+      ],
+      "details": {}
     }
   ],
-  "amounts": {
-    "currency": "EUR",
-    "documented_repair_cents": 185000,
-    "eligible_repair_cents": 185000,
-    "deductible_cents": 30000,
-    "estimated_net_after_deductible_cents": 155000
-  },
-  "review_reasons": [],
+  "advisory_findings": [],
+  "amounts": null,
+  "review_reasons": [
+    "incomplete_evidence",
+    "fraud_assessment_incomplete"
+  ],
   "citation_validation": "valid"
 }

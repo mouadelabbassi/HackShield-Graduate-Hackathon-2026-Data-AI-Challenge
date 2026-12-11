@@ -1,0 +1,71 @@
+{
+  "cases": [
+    {
+      "case": "A1",
+      "expected": "covered",
+      "deterministic": "covered",
+      "advisor": {
+        "status": "disagrees",
+        "outcome": "not_covered",
+        "revision": "6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653",
+        "attempts": 1,
+        "seconds": 30.989377600024454
+      },
+      "controlled": "covered"
+    },
+    {
+      "case": "A2",
+      "expected": "not_covered",
+      "deterministic": "not_covered",
+      "advisor": {
+        "status": "disagrees",
+        "outcome": "not_covered",
+        "revision": "6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653",
+        "attempts": 1,
+        "seconds": 22.408105099922977
+      },
+      "controlled": "not_covered"
+    },
+    {
+      "case": "A3",
+      "expected": "human_review",
+      "deterministic": "human_review",
+      "advisor": {
+        "status": "disagrees",
+        "outcome": "covered",
+        "revision": "6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653",
+        "attempts": 1,
+        "seconds": 34.0781531999819
+      },
+      "controlled": "human_review"
+    },
+    {
+      "case": "A4",
+      "expected": "human_review",
+      "deterministic": "human_review",
+      "advisor": {
+        "status": "disagrees",
+        "outcome": "covered",
+        "revision": "6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653",
+        "attempts": 1,
+        "seconds": 31.506678899982944
+      },
+      "controlled": "human_review"
+    }
+  ],
+  "advisor_status_counts": {
+    "disagrees": 4
+  },
+  "advisor_seconds": {
+    "samples": 4,
+    "mean": 29.74557869997807,
+    "median": 31.2480282500037,
+    "p95": 34.0781531999819
+  },
+  "external_api_cost_eur": 0,
+  "decision_accuracy": {
+    "deterministic": 1.0,
+    "standalone_advice": 0.25,
+    "controlled": 1.0
+  }
+}

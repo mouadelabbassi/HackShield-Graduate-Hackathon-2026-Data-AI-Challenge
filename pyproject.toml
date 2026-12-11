@@ -17,7 +17,12 @@ dependencies = [
 test = ["pytest>=8,<10"]
 ocr = ["pypdfium2>=5,<6"]
 semantic = ["numpy>=1.26,<3", "onnxruntime>=1.20,<2", "tokenizers>=0.21,<1"]
-vision = ["ultralytics>=8.3,<9"]
+vision = ["ultralytics==8.4.231", "onnx>=1.17,<2", "onnxruntime>=1.20,<2"]
+letters = ["reportlab>=4,<5"]
+audio = ["faster-whisper>=1.2,<2"]
+api = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1"]
+advisor = ["llama-cpp-python>=0.3,<1"]
+observability = ["langfuse>=4,<6"]
 
 [tool.setuptools]
 packages = ["vericlaim", "vericlaim.specialists", "contracts"]

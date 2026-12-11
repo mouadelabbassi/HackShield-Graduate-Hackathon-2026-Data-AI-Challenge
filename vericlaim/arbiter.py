@@ -18,10 +18,12 @@ METHODS = {
     "synthetic_svg_metadata": ("image", "image", "literal_observation"),
     "raster_preprocessing": ("image", "image", "literal_observation"),
     "vehicle_detector": ("image", "image", "detector_score"),
+    "whisper_segment": ("audio", "audio", "transcript_quality_gate"),
     "contract_clause": ("contract", "contract_rag", "literal_observation"),
     "policy_registry_field": ("contract", "policy_registry", "literal_observation"),
     "synthetic_policy_field": ("contract", "policy_registry", "literal_observation"),
 }
+COMPONENT_FIELDS = ("part", "side", "position", "damage_type", "repair_operation")
 
 
 class DecisionError(ValueError):
@@ -151,14 +153,26 @@ def incident_facts(context, by_id):
 def supports_repair(narrative, component):
     if component["repair_operation"] in {"alignment", "detailing"} or component["part"] is None:
         return False
-    if not narrative["damage"]:
-        return (narrative["lateral"] and component["side"] in {"left", "right"}
-                and narrative.get("lateral_side") in (None, component["side"]))
-    keys = ("side", "position", "damage_type")
     return any(item["part"] == component["part"] and item["incident_relationship"] == "associated"
-               and all(item[key] is None or item[key] == component[key] for key in keys)
-               and any(item[key] is not None and item[key] == component[key] for key in keys)
+               and item["side"] == component["side"] and item["position"] == component["position"]
+               and item["damage_type"] in (None, component["damage_type"])
+               and (item["side"] or item["position"] or item["damage_type"])
                for item in narrative["damage"])
+
+
+def quote_scope_mismatches(declared, priced):
+    def matches(scope, item):
+        return (scope["incident_relationship"] != "unresolved"
+                and all(scope[key] == item[key] for key in COMPONENT_FIELDS[:3])
+                and all(scope[key] in (None, item[key]) for key in COMPONENT_FIELDS[3:]))
+
+    missing = [scope for scope in declared if not any(matches(scope, item) for item in priced)]
+    # A separately priced, excluded service such as detailing does not add a vehicle component.
+    unlisted = [item for item in priced
+                if not (item["part"] is None and item["incident_relationship"] == "unrelated"
+                        and item["repair_operation"] in {"alignment", "detailing"})
+                and not any(matches(scope, item) for scope in declared)]
+    return missing, unlisted
 
 
 def repair_estimate(context, by_id, incident_day, narrative):
@@ -191,16 +205,29 @@ def repair_estimate(context, by_id, incident_day, narrative):
         if proof["itemized"]:
             refs = [item["evidence_id"] for item in components]
             actual = {row["evidence_id"]: row["attributes"]["item_cents"] for row in rows if "item_cents" in row["attributes"]}
+            declared = [scope for row in rows for scope in row["attributes"].get("declared_components", ())]
             require(len(refs) == len(actual) and set(refs) == actual.keys()
                     and all(item["amount_cents"] == actual[item["evidence_id"]]
                             and item["incident_relationship"] in {"matched", "unrelated"} for item in components)
                     and sum(actual.values()) == value, "citation_invalid")
+            for item in components:
+                source_item = by_id[item["evidence_id"]]["attributes"].get("priced_component")
+                require(source_item is not None
+                        and all(item[key] == source_item[key] for key in COMPONENT_FIELDS)
+                        and (item["incident_relationship"] != "matched"
+                             or source_item["incident_relationship"] == "unresolved_until_compared"),
+                        "citation_invalid")
+            missing, unlisted = quote_scope_mismatches(declared, components)
+            if not declared or missing or unlisted:
+                return None
             eligible = sum(item["amount_cents"] for item in matched)
         else:
             require(len(matched) == len(components) and all(by_id[item["evidence_id"]]["attributes"].get("has_repair_scope") is True
                                                           for item in components), "citation_invalid")
             eligible = value
-        scope_refs = list(dict.fromkeys(item["evidence_id"] for item in components))
+        scope_refs = list(dict.fromkeys([*(item["evidence_id"] for item in components),
+                                        *(row["evidence_id"] for row in rows
+                                          if row["attributes"].get("has_repair_scope") is True)]))
         estimates.append((value, eligible, total_ref, date_ref, scope_refs))
     if not estimates or len({(value, eligible) for value, eligible, *_ in estimates}) != 1:
         return None
@@ -261,6 +288,7 @@ def decide(context):
             and not contract["policy_condition_issues"] and policy["unmapped_coverage_count"] == 0)
     event, event_id, incident_id, day, narrative = incident_facts(context, by_id)
     interpretation = narrative["attributes"]["narrative_interpretation"]
+    date_supported = interpretation["asserted_date"] in (None, day.isoformat())
     valid_from = registry_field(by_id, policy, "effective_from")
     valid_to = registry_field(by_id, policy, "effective_to")
     coverage = registry_field(by_id, policy, "coverage")
@@ -281,7 +309,8 @@ def decide(context):
         if rule != "mechanical_without_collision_exclusion":
             return proposal("human_review", reason("unsupported_policy_rule", exclusion, event_id), *reviews)
         narrative_id = narrative["evidence_id"]
-        if (interpretation["mechanical"] != "affirmed" or interpretation["collision"] != "denied"
+        if (interpretation["assertion"] != "mechanical" or not date_supported
+                or interpretation["mechanical"] != "affirmed" or interpretation["collision"] != "denied"
                 or interpretation["unresolved_clauses"] or interpretation["language"] != "en_fr"
                 or interpretation["damage_relation"] in {"denied", "pre_existing"}):
             return proposal("human_review", reason("exclusion_conditions_unverified", exclusion, event_id, narrative_id),
@@ -292,7 +321,8 @@ def decide(context):
     if event != "collision" or coverage_rule != "collision_within_policy_period":
         return proposal("human_review", reason("unsupported_policy_rule", coverage_clause, event_id), *reviews)
     supporting_policy = reason("collision_policy_in_force", coverage_clause, event_id, coverage, *dates)
-    if (interpretation["collision"] != "affirmed" or interpretation["unresolved_clauses"]
+    if (interpretation["assertion"] not in {"direct", "event_summary"} or not date_supported
+            or interpretation["collision"] != "affirmed" or interpretation["unresolved_clauses"]
             or interpretation["language"] != "en_fr" or interpretation["damage_relation"] in {"denied", "pre_existing"}):
         if start <= day <= end and "collision_damage" in policy["coverage"]:
             reviews.append(supporting_policy)

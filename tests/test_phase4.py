@@ -10,7 +10,7 @@ import pytest
 
 from evaluation.evaluate_decisions import AUDIT, accuracy_metrics, evaluate, independent_command
 from vericlaim.analysis import analyze_batch
-from vericlaim.arbiter import OUTCOMES, decide, load_context
+from vericlaim.arbiter import decide, load_context
 from vericlaim.contracts import DECISION_RULES, ContractError, load_catalog
 from vericlaim.decisions import report_decision
 from vericlaim.evidence import encode_evidence_json
@@ -90,18 +90,16 @@ def used_clauses(decision):
     return {row["clause_id"] for row in decision["applicable_clauses"] if row["used_in_decision"]}
 
 
-def test_official_reports_exercise_three_outcomes_and_unknown_is_not_low(official):
-    covered, missing, suspicious, excluded = reports = [report(item) for item in official]
-    assert {item["outcome"] for item in reports} == OUTCOMES
+def test_official_reports_require_incident_linkage_and_keep_unknown_distinct(official):
+    lateral, missing, suspicious, excluded = reports = [report(item) for item in official]
+    assert {item["outcome"] for item in reports} == {"human_review", "not_covered"}
     assert all(item["citation_validation"] == "valid" for item in reports)
     for item in reports:
         refs = {row["evidence_id"] for row in item["supporting_evidence"]}
         assert all(set(row["evidence_ids"]) <= refs for row in item["reasons"])
-    assert covered["amounts"]["estimated_net_after_deductible_cents"] == 155000
-    assert {"C-01", "C-05"} <= used_clauses(covered)
-    narrative = next(row for row in official[0].validated_evidence_store["evidences"]
-                     if "incident_description" in row["attributes"])
-    assert narrative["evidence_id"] in covered["reasons"][0]["evidence_ids"]
+    assert lateral["outcome"] == "human_review" and lateral["amounts"] is None
+    assert {"C-01", "C-03"} <= used_clauses(lateral)
+    assert any(issue["code"] == "estimate_incident_link_unverified" for issue in lateral["unresolved_issues"])
     assert missing["outcome"] == "human_review" and missing["amounts"] is None
     assert missing["fraud"]["decision_risk_score"] is None
     assert "C-03" in used_clauses(missing)
@@ -155,7 +153,7 @@ def test_official_policy_and_repair_quote_cannot_establish_a_denied_or_uncertain
     "A cyclist struck the left front door.",
     "Un chariot a heurté la portière avant gauche.",
     "A collision damaged the left front door. No damage to the rear bumper.",
-    "Lateral impact on the left side while parking.",
+    "Lateral impact on the left front door while parking.",
 ])
 def test_positive_contact_controls_keep_the_financial_assessment(tmp_path, description):
     decision = report(trusted_claim(tmp_path, description=description))
@@ -259,8 +257,8 @@ def test_worker_audit_hook_blocks_opening_existing_original_files(tmp_path):
 
 @pytest.mark.parametrize("change", ["unknown_id", "foreign_claim", "wrong_type", "wrong_clause", "missing_support",
                                      "invented_amount", "boolean_amount", "contradictory_outcome"])
-def test_invalid_proposals_fail_safely(official, monkeypatch, change):
-    analysis = official[0]
+def test_invalid_proposals_fail_safely(official, tmp_path, monkeypatch, change):
+    analysis = trusted_claim(tmp_path)
     context = load_context(analysis.decision_snapshot)
     candidate = decide(context)
     finances = candidate["reasons"][1]["evidence_ids"]
@@ -269,7 +267,7 @@ def test_invalid_proposals_fail_safely(official, monkeypatch, change):
     elif change == "foreign_claim":
         finances[0] = official[2].decision_context["contract"]["mandatory_evidence_ids"][0]
     elif change == "wrong_type":
-        finances[1] = next(row["evidence_id"] for row in context["evidences"] if row["source_type"] == "image")
+        finances[1] = next(row["evidence_id"] for row in context["evidences"] if row["source_type"] == "form")
     elif change == "wrong_clause":
         finances[0] = candidate["reasons"][0]["evidence_ids"][0]
     elif change == "missing_support":
@@ -330,6 +328,7 @@ def test_excessive_output_is_rejected_while_worker_is_still_running(official, mo
 
 @pytest.mark.parametrize(("settings", "finding"), [
     ({"scope": "right rear bumper"}, "estimate_incident_link_unverified"),
+    ({"description": "Lateral impact on the left side while parking."}, "estimate_incident_link_unverified"),
     ({"description": "Collision on the left front door. No impact to the rear.", "scope": "right rear door"},
      "estimate_incident_link_unverified"),
     ({"degraded": True}, "document_extraction_incomplete"),
@@ -356,13 +355,17 @@ def test_expiry_with_disputed_loss_date_respects_mandatory_review(tmp_path):
 
 
 @pytest.mark.parametrize("changed", ["findings", "groups", "policy", "contribution", "required_field"])
-def test_canonical_handoff_must_match_trusted_analysis_before_worker(official, monkeypatch, changed):
-    analysis = official[2] if changed in {"findings", "contribution"} else official[0]
+def test_canonical_handoff_must_match_trusted_analysis_before_worker(official, tmp_path, monkeypatch, changed):
+    if changed == "groups":
+        analysis = trusted_claim(tmp_path)
+    else:
+        analysis = official[2] if changed in {"findings", "contribution"} else official[0]
     data = json.loads(analysis.decision_snapshot)
     assert encode_evidence_json(data).encode() == analysis.decision_snapshot
     if changed == "findings":
         data["consistency"].update(status="consistent", findings=[], issues=[])
     elif changed == "groups":
+        assert data["estimate_evidence_groups"]
         data["estimate_evidence_groups"] = []
     elif changed == "policy":
         data["contract"]["policy"]["deductible_eur"] = "0.00"
@@ -443,6 +446,14 @@ def test_itemized_quote_only_pays_the_proven_subtotal(tmp_path):
     assert result["amounts"]["eligible_repair_cents"] == 8050
     assert result["amounts"]["estimated_net_after_deductible_cents"] == 6745
     assert sum(row["source_type"] == "pdf" for row in result["supporting_evidence"]) >= 4
+
+
+def test_partial_itemization_cannot_erase_a_reported_repair_component(tmp_path):
+    analysis = trusted_claim(tmp_path, scope="left front door and right mirror",
+                             items=(("replace left front door", "123.45"),))
+    result = report(analysis)
+    assert result["outcome"] == "human_review" and result["amounts"] is None
+    assert any(row["code"] == "estimate_incident_link_unverified" for row in result["unresolved_issues"])
 
 
 def test_disjoint_repair_cannot_contribute_amount_or_chronology_risk(tmp_path):

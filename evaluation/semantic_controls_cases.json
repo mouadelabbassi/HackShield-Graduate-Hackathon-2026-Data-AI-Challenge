@@ -1,0 +1,18 @@
+[
+  {"id":"semantic-01","outcome":"covered","description":"A cart struck the right rear door.","scope":"right rear door","eligible_cents":120000},
+  {"id":"semantic-02","outcome":"covered","description":"Un choc a endommagé le pare-chocs arrière gauche.","scope":"pare-chocs arrière gauche","eligible_cents":120000},
+  {"id":"semantic-03","outcome":"covered","description":"The front left door was damaged by the collision on 2026-07-15.","eligible_cents":120000},
+  {"id":"semantic-04","outcome":"covered","description":"Une camionnette a percuté l’aile avant droite le 2026-07-15.","scope":"aile avant droite","eligible_cents":120000},
+  {"id":"semantic-05","outcome":"covered","description":"Choc latéral à droite pendant le stationnement.","scope":"right rear door","eligible_cents":120000},
+  {"id":"semantic-06","outcome":"not_covered","event":"mechanical_failure","no_estimate":true,"description":"Engine breakdown without a collision."},
+  {"id":"semantic-07","outcome":"not_covered","no_estimate":true,"date":"2026-10-06","description":"A collision dented the left front door."},
+  {"id":"semantic-08","outcome":"human_review","description":"The cart was about to hit the left front door."},
+  {"id":"semantic-09","outcome":"human_review","description":"Une collision sur la portière avant gauche remonte à deux ans."},
+  {"id":"semantic-10","outcome":"human_review","description":"Le témoin croit qu’un véhicule a heurté la portière avant gauche."},
+  {"id":"semantic-11","outcome":"human_review","description":"A collision occurred. The left front door has a dent."},
+  {"id":"semantic-12","outcome":"human_review","description":"Collision against the front left door. The scratch was visible before the accident."},
+  {"id":"semantic-13","outcome":"human_review","description":"The car was about to be struck on the left front door. The submitted quote concerns the door."},
+  {"id":"semantic-14","outcome":"human_review","description":"Collision sur la portière avant gauche. Rien ne permet de dater ce choc."},
+  {"id":"semantic-15","outcome":"human_review","description":"On 2026-07-14 a gate struck the left front door."},
+  {"id":"semantic-16","outcome":"human_review","description":"A gate struck the left front door.","quote_date":"2026-07-14"}
+]

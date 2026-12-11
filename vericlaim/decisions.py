@@ -38,6 +38,7 @@ REASONS = {
     "report_construction_failed": "A verified decision report could not be constructed.",
     "invalid_decision_proposal": "The worker proposal was malformed or disagreed with the verified decision facts.",
     "citation_invalid": "A proposed citation was missing, out of scope or did not support the conclusion.",
+    "outside_domain": "The written statement appears to concern another insurance domain. A reviewer must confirm the scope.",
 }
 SUPPORTING_REASONS = {"collision_covered", "estimate_less_deductible", "collision_policy_in_force"}
 ARBITER_TIMEOUT = 5

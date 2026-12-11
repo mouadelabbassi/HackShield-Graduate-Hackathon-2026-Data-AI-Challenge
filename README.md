@@ -346,23 +346,34 @@ prise en charge pour une decision automatique.
 
 ## Demonstration locale VeriClaim
 
+Voir [les extensions et leur protocole](EXTENSIONS.md) pour les lettres PDF, les modèles locaux facultatifs, les traces et l'API.
+
 Depuis ce depot, lancez le tableau de bord avec les dependances Python du
 prototype. Les cinq dossiers officiels sont executes au premier demarrage.
 
 ```powershell
-python -m vericlaim.demo --state .vericlaim-demo/final --evaluation results/evaluation.json --specialist-workers 2
+$veriState = Join-Path ([System.IO.Path]::GetTempPath()) ("vericlaim-jury-" + [guid]::NewGuid().ToString("N"))
+python -m vericlaim.demo --port 0 --state $veriState --compute-eur-hour 0.10
 ```
 
-Ouvrez `http://127.0.0.1:8765`. Le portail accepte les dossiers de test
+Ouvrez l'adresse locale affichee dans le terminal. Le portail accepte les dossiers de test
 autorises uniquement. Les preuves, les decisions et les erreurs proviennent
 du meme flux que le CLI. La soumission locale utilise une edition synthetique
 verifiee. Le stockage SQLite et les pieces restent dans `.vericlaim-demo/`,
-ou le repertoire donne par `--state`. Pour rejouer les cas depuis le debut,
-utilisez un nouveau repertoire d'etat. Une revue ajoute un resultat justifie
+ou le repertoire donne par `--state`. La commande reserve un nouveau dossier
+et conserve les dossiers et revues anterieurs. Une revue ajoute un resultat justifie
 a l'historique et conserve la proposition automatique. Le rapport JSON
 telechargeable contient les deux, les preuves structurees, les references
 de source, les clauses et les contributions du score. Les PDF peuvent etre inspectes via leurs
 champs extraits et le fichier original. L'aperçu integre depend du navigateur.
+
+Dans un dossier, ouvrez **Overview** pour lire la recommandation, le motif et
+l'action suivante. Les liens ouvrent le formulaire, le devis, la clause ou la
+photo a l'origine du constat. Une miniature ouvre la photo originale et les
+suggestions du modele sont activables lorsque le dossier contient un resultat
+compatible. **Print summary** imprime la synthese et **Download decision report**
+conserve le rapport complet. Une absence de preuve suffisante conserve la
+revue humaine et ne produit aucun montant de paiement.
 
 Le serveur ecoute exclusivement sur `127.0.0.1`. Les mutations demandent une
 origine identique et un jeton de session. Les fichiers sont bornes et leur
@@ -374,28 +385,29 @@ L'evaluation affiche les mesures du fichier `vericlaim/web/evaluation.json`.
 `--evaluation` accepte aussi une sortie JSON du banc de tests existant.
 `--compute-eur-hour` permet d'estimer un cout de calcul a partir du temps
 observe. Le tableau affiche les plafonds des processus et la taille reelle
-du journal local. Les mesures de memoire et de GPU du modele doivent etre
-fournies lors de sa validation sur une machine d'inference. Le mode
+du journal local. La validation du modele sur CPU inclut les mesures de
+latence et de memoire dans [les resultats](results/README.md). Le mode
 `--specialist-workers 1` plafonne le traitement a un specialiste a la fois.
 Le mode par defaut autorise deux specialistes par dossier, avec fusion
 des preuves dans l'ordre forme, document, image. Les dossiers restent en serie.
 
 ### Modele de segmentation YOLO
 
-L'option `vision` installe l'environnement d'inference Ultralytics. Utilisez
-la version de Python et de PyTorch validee avec le modele, dont le CPU doit
-rester une option. Le bundle appartient a l'operateur et reste hors du depot
-et des repertoires d'envoi. Chargez uniquement un checkpoint `.pt` de confiance.
-L'empreinte epingle les octets et l'origine du bundle doit rester controlee.
+L'option `vision` installe Ultralytics et ONNX Runtime. VeriClaim a execute
+sur CPU le YOLO11m-seg final, entraine depuis une initialisation aleatoire
+pendant 60 epoques a 768 px. Le convertisseur verifie l'empreinte du checkpoint
+source et construit un bundle local avec l'export ONNX valide par le test de
+parite Kaggle. Gardez le bundle hors du depot et des repertoires d'envoi.
+Le prototype fonctionne aussi sans bundle vision.
 
 ```powershell
-python -m pip install -e ".[vision]"
+python -m pip install -e ".[vision]" -c training/vision-constraints.txt
 python -m vericlaim.demo --model-manifest "C:/models/vehide/manifest.json" --model-sha256 "<SHA-256 approuve>" --device cpu
 ```
 
 Le manifeste JSON declare `task: segment`, `model_id`, `revision` et
 `artifacts`. Chaque entree d'artefact porte `file` et `sha256` et reste dans
-le meme repertoire. `checkpoint` pointe vers les poids `.pt`. `classes`
+le meme repertoire. `checkpoint` pointe vers le graphe `.onnx`. `classes`
 contient une liste ordonnee de `{source, label}`. `source` correspond a la
 classe du checkpoint et `label` est le nom canonique normalise. Le fichier
 `preprocessing` contient `{"input":"exif_rgb","resize":"ultralytics_letterbox"}`.
@@ -404,7 +416,9 @@ classe du checkpoint et `label` est le nom canonique normalise. Le fichier
 `class_thresholds` conserve les seuils par classe appliques apres NMS.
 Le fichier `evaluation` facultatif contient `split`, `images` et
 `metrics` mesures. Le processus verifie les artefacts et charge une copie
-privee du checkpoint verifie. `--device 0` choisit le premier GPU disponible.
+privee du graphe verifie. `--device 0` demande un GPU CUDA. Cette option
+requiert une version CUDA de PyTorch et le fournisseur CUDA d'ONNX Runtime.
+La validation de cette version a ete realisee sur CPU.
 
 Pour valider le vrai modele, executez le CLI sur un dossier de test avec
 un PNG ou JPEG autorise, puis examinez `execution.stages[].inferences`.
@@ -420,10 +434,27 @@ indisponible, une sortie invalide et un echec d'inference. Les detections
 appuient les autres preuves. Une inference vide signifie qu'aucune detection
 n'a passe les seuils configures. Les SVG officiels restent des illustrations.
 
-Le [guide final](FINAL_VERIFICATION.md) donne la commande de conversion
-de l'export Kaggle, le protocole de verification du premier checkpoint,
-le parcours de demonstration et la liste de rendu. Les chiffres de
-[results](results/README.md) portent sur le prototype synthetique.
+Le [guide final](FINAL_VERIFICATION.md) donne les commandes de conversion et
+de verification du modele final, le parcours de demonstration et la liste de
+rendu. La demonstration hors ligne utilise le depot clone et un repertoire
+de roues Python. Les [resultats](results/README.md) presentent separement la decision
+sur dossiers synthetiques et la detection sur VehiDE. Le seuil operationnel
+est de 0,20. Le critere precision/rappel de developpement a echoue et le
+criblage a signale 86 images potentiellement quasi dupliquees sur le holdout.
+
+### Limites des decisions automatiques
+
+Une exclusion mecanique exige une panne etablie et une negation explicite de
+la collision. Une observation qualifiee ou un constat manquant laisse le cas
+en revue. Une estimation de paiement exige un lien entre le sinistre et les
+pieces reparees. Un devis mixte exige des lignes chiffrees dont le total et le
+perimetre se reconcilient. CLM-SYN-001 part en revue sans paiement estime. Son
+illustration et son devis global ne suffisent pas a associer la portiere et
+l'aile au choc declare. Le resultat attendu du jeu officiel reste disponible
+dans son fichier d'origine.
+La [fiche de provenance d'entrainement](training/README.md) decrit les
+empreintes des sources examinees et les informations a conserver pour la
+reproduction du modele final.
 
 ## Travail demande aux equipes
 

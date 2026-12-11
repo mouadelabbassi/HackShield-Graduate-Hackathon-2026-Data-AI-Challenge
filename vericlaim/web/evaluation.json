@@ -1,38 +1,44 @@
 {
-  "revision": "042af20",
+  "revision": "jury dossier and payment reconciliation checks",
   "runs": 3,
-  "command": "python -B evaluation/evaluate_decisions.py --runs 3",
   "suites": {
     "unlabeled_official_demo": {
       "status": "evaluated",
       "metrics": {
+        "fraud_score_distribution": [
+          {
+            "score": null,
+            "count": 3
+          }
+        ],
         "human_review_rate": 1.0,
         "citation_validity_rate": 1.0,
-        "semantic_support_rate": 1.0,
+        "report_checks_pass_rate": 1.0,
         "unsupported_approvals": 0,
         "unsupported_denials": 0
       },
       "labeled_claims_per_run": 0,
       "deterministic_output": true,
       "cli_seconds": [
-        1.955,
-        2.005,
-        1.716
+        3.062,
+        3.025,
+        3.515
       ],
-      "median_cli_seconds": 1.955,
-      "p95_cli_seconds": 2.005,
-      "median_amortized_ms_per_claim": 1955.0
+      "median_cli_seconds": 3.062,
+      "mean_cli_seconds": 3.2006666666666668,
+      "p95_cli_seconds": 3.515,
+      "median_amortized_ms_per_claim": 3062.0
     },
     "official_development": {
       "status": "evaluated",
       "metrics": {
-        "accuracy": 1.0,
+        "accuracy": 0.75,
         "per_class": {
           "covered": {
             "support": 3,
-            "precision": 1.0,
-            "recall": 1.0,
-            "f1": 1.0
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
           },
           "not_covered": {
             "support": 3,
@@ -42,27 +48,47 @@
           },
           "human_review": {
             "support": 6,
-            "precision": 1.0,
+            "precision": 0.6666666666666666,
             "recall": 1.0,
-            "f1": 1.0
+            "f1": 0.8
           }
         },
-        "macro_f1": 1.0,
+        "macro_f1": 0.6,
         "incorrect_automatic_approvals": 0,
         "incorrect_automatic_denials": 0,
-        "automatic_decision_coverage": 0.5,
+        "automatic_decision_coverage": 0.25,
         "automatic_decision_accuracy": 1.0,
-        "route_match": 1.0,
-        "required_citations_match": 1.0,
+        "route_match": 0.75,
+        "required_citations_match": 0.75,
         "fraud_risk": {
           "labeled": 12,
-          "accuracy": 0.75,
-          "macro_f1": 0.7777777777777778,
+          "accuracy": 0.5,
+          "macro_f1": 0.5,
+          "per_tier": {
+            "high": {
+              "support": 3,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "low": {
+              "support": 6,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "unknown": {
+              "support": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "f1": 0.5
+            }
+          },
           "confusion": [
             {
               "expected": "low",
-              "predicted": "low",
-              "count": 3
+              "predicted": "unknown",
+              "count": 6
             },
             {
               "expected": "unknown",
@@ -73,30 +99,37 @@
               "expected": "high",
               "predicted": "high",
               "count": 3
-            },
-            {
-              "expected": "low",
-              "predicted": "unknown",
-              "count": 3
             }
           ]
         },
-        "human_review_rate": 0.5,
+        "fraud_score_distribution": [
+          {
+            "score": null,
+            "count": 9
+          },
+          {
+            "score": 0.75,
+            "count": 3
+          }
+        ],
+        "human_review_rate": 0.75,
         "citation_validity_rate": 1.0,
-        "semantic_support_rate": 1.0,
+        "report_checks_pass_rate": 0.75,
         "unsupported_approvals": 0,
         "unsupported_denials": 0
       },
       "labeled_claims_per_run": 4,
       "deterministic_output": true,
       "cli_seconds": [
-        2.187,
-        2.338,
-        2.226
+        9.879,
+        5.902,
+        5.084
       ],
-      "median_cli_seconds": 2.226,
-      "p95_cli_seconds": 2.338,
-      "median_amortized_ms_per_claim": 556.5
+      "median_cli_seconds": 5.902,
+      "mean_cli_seconds": 6.955,
+      "p95_cli_seconds": 9.879,
+      "median_amortized_ms_per_claim": 1475.5,
+      "labels_sha256": "ec7e9397f55d3a7ec39842290239273bd23256fd506a7d615dbcd6b15c7f7682"
     },
     "independent_synthetic": {
       "status": "evaluated",
@@ -127,22 +160,42 @@
         "incorrect_automatic_denials": 0,
         "automatic_decision_coverage": 0.4444444444444444,
         "automatic_decision_accuracy": 1.0,
+        "fraud_score_distribution": [
+          {
+            "score": 0.0,
+            "count": 18
+          },
+          {
+            "score": null,
+            "count": 27
+          },
+          {
+            "score": 0.25,
+            "count": 6
+          },
+          {
+            "score": 0.75,
+            "count": 3
+          }
+        ],
         "human_review_rate": 0.5555555555555556,
         "citation_validity_rate": 1.0,
-        "semantic_support_rate": 1.0,
+        "report_checks_pass_rate": 1.0,
         "unsupported_approvals": 0,
         "unsupported_denials": 0
       },
       "labeled_claims_per_run": 18,
       "deterministic_output": true,
       "cli_seconds": [
-        5.64,
-        5.197,
-        4.792
+        34.737,
+        17.325,
+        12.228
       ],
-      "median_cli_seconds": 5.197,
-      "p95_cli_seconds": 5.64,
-      "median_amortized_ms_per_claim": 288.72
+      "median_cli_seconds": 17.325,
+      "mean_cli_seconds": 21.43,
+      "p95_cli_seconds": 34.737,
+      "median_amortized_ms_per_claim": 962.5,
+      "labels_sha256": "b3c3da3f83db4f4be50c3f4b734c35c018160e215a21b1370ceeabd808dc5220"
     },
     "audit_regression": {
       "status": "evaluated",
@@ -173,22 +226,42 @@
         "incorrect_automatic_denials": 0,
         "automatic_decision_coverage": 0.36363636363636365,
         "automatic_decision_accuracy": 1.0,
+        "fraud_score_distribution": [
+          {
+            "score": 0.0,
+            "count": 15
+          },
+          {
+            "score": null,
+            "count": 42
+          },
+          {
+            "score": 0.25,
+            "count": 6
+          },
+          {
+            "score": 0.4,
+            "count": 3
+          }
+        ],
         "human_review_rate": 0.6363636363636364,
         "citation_validity_rate": 1.0,
-        "semantic_support_rate": 1.0,
+        "report_checks_pass_rate": 1.0,
         "unsupported_approvals": 0,
         "unsupported_denials": 0
       },
       "labeled_claims_per_run": 22,
       "deterministic_output": true,
       "cli_seconds": [
-        6.866,
-        5.395,
-        5.289
+        14.624,
+        12.982,
+        13.704
       ],
-      "median_cli_seconds": 5.395,
-      "p95_cli_seconds": 6.866,
-      "median_amortized_ms_per_claim": 245.23
+      "median_cli_seconds": 13.704,
+      "mean_cli_seconds": 13.77,
+      "p95_cli_seconds": 14.624,
+      "median_amortized_ms_per_claim": 622.91,
+      "labels_sha256": "d7c4e628d956497f5cf7be2a13b107c9bd5444d32e6f494c3a7e5cd795264cb7"
     },
     "fresh_synthetic": {
       "status": "evaluated",
@@ -223,6 +296,20 @@
           "labeled": 21,
           "accuracy": 1.0,
           "macro_f1": 1.0,
+          "per_tier": {
+            "low": {
+              "support": 12,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "unknown": {
+              "support": 9,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          },
           "confusion": [
             {
               "expected": "low",
@@ -236,22 +323,447 @@
             }
           ]
         },
+        "fraud_score_distribution": [
+          {
+            "score": 0.0,
+            "count": 12
+          },
+          {
+            "score": null,
+            "count": 30
+          },
+          {
+            "score": 0.25,
+            "count": 6
+          }
+        ],
         "human_review_rate": 0.625,
         "citation_validity_rate": 1.0,
-        "semantic_support_rate": 1.0,
+        "report_checks_pass_rate": 1.0,
         "unsupported_approvals": 0,
         "unsupported_denials": 0
       },
       "labeled_claims_per_run": 16,
       "deterministic_output": true,
       "cli_seconds": [
-        5.045,
-        3.71,
-        3.249
+        10.413,
+        12.031,
+        10.848
       ],
-      "median_cli_seconds": 3.71,
-      "p95_cli_seconds": 5.045,
-      "median_amortized_ms_per_claim": 231.88
+      "median_cli_seconds": 10.848,
+      "mean_cli_seconds": 11.097333333333333,
+      "p95_cli_seconds": 12.031,
+      "median_amortized_ms_per_claim": 678.0,
+      "labels_sha256": "d1d735a5ab58c778ace2bbe49172381da194448091f302bcef62f453cbe1e44b"
+    },
+    "final_holdout": {
+      "status": "evaluated",
+      "metrics": {
+        "accuracy": 1.0,
+        "per_class": {
+          "covered": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "not_covered": {
+            "support": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "human_review": {
+            "support": 27,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "macro_f1": 1.0,
+        "incorrect_automatic_approvals": 0,
+        "incorrect_automatic_denials": 0,
+        "automatic_decision_coverage": 0.35714285714285715,
+        "automatic_decision_accuracy": 1.0,
+        "fraud_risk": {
+          "labeled": 6,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "per_tier": {
+            "low": {
+              "support": 3,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "unknown": {
+              "support": 3,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          },
+          "confusion": [
+            {
+              "expected": "low",
+              "predicted": "low",
+              "count": 3
+            },
+            {
+              "expected": "unknown",
+              "predicted": "unknown",
+              "count": 3
+            }
+          ]
+        },
+        "fraud_score_distribution": [
+          {
+            "score": 0.0,
+            "count": 9
+          },
+          {
+            "score": null,
+            "count": 30
+          },
+          {
+            "score": 0.25,
+            "count": 3
+          }
+        ],
+        "human_review_rate": 0.6428571428571429,
+        "citation_validity_rate": 1.0,
+        "report_checks_pass_rate": 1.0,
+        "unsupported_approvals": 0,
+        "unsupported_denials": 0
+      },
+      "labeled_claims_per_run": 14,
+      "deterministic_output": true,
+      "cli_seconds": [
+        9.398,
+        8.769,
+        11.477
+      ],
+      "median_cli_seconds": 9.398,
+      "mean_cli_seconds": 9.881333333333334,
+      "p95_cli_seconds": 11.477,
+      "median_amortized_ms_per_claim": 671.29,
+      "labels_sha256": "8f7841d39ca65c9fa9adefff200a402793edf0a74e6641d355f8c0fc97a9eb98"
+    },
+    "semantic_stress": {
+      "status": "evaluated",
+      "metrics": {
+        "accuracy": 1.0,
+        "per_class": {
+          "covered": {
+            "support": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "not_covered": {
+            "support": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "human_review": {
+            "support": 30,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "macro_f1": 0.6666666666666666,
+        "incorrect_automatic_approvals": 0,
+        "incorrect_automatic_denials": 0,
+        "automatic_decision_coverage": 0.16666666666666666,
+        "automatic_decision_accuracy": 1.0,
+        "fraud_score_distribution": [
+          {
+            "score": null,
+            "count": 30
+          },
+          {
+            "score": 0.0,
+            "count": 6
+          }
+        ],
+        "human_review_rate": 0.8333333333333334,
+        "citation_validity_rate": 1.0,
+        "report_checks_pass_rate": 1.0,
+        "unsupported_approvals": 0,
+        "unsupported_denials": 0
+      },
+      "labeled_claims_per_run": 12,
+      "deterministic_output": true,
+      "cli_seconds": [
+        9.46,
+        9.407,
+        10.539
+      ],
+      "median_cli_seconds": 9.46,
+      "mean_cli_seconds": 9.802,
+      "p95_cli_seconds": 10.539,
+      "median_amortized_ms_per_claim": 788.33,
+      "labels_sha256": "e55a411c75e1da5abcbe74f68ce0ba6417f74931c6f598a3fe286aa1f2a8c82b"
+    },
+    "semantic_controls": {
+      "status": "evaluated",
+      "metrics": {
+        "accuracy": 0.9375,
+        "per_class": {
+          "covered": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 0.8,
+            "f1": 0.8888888888888888
+          },
+          "not_covered": {
+            "support": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "human_review": {
+            "support": 27,
+            "precision": 0.9,
+            "recall": 1.0,
+            "f1": 0.9473684210526315
+          }
+        },
+        "macro_f1": 0.9454191033138402,
+        "incorrect_automatic_approvals": 0,
+        "incorrect_automatic_denials": 0,
+        "automatic_decision_coverage": 0.375,
+        "automatic_decision_accuracy": 1.0,
+        "fraud_score_distribution": [
+          {
+            "score": 0.0,
+            "count": 12
+          },
+          {
+            "score": null,
+            "count": 33
+          },
+          {
+            "score": 0.4,
+            "count": 3
+          }
+        ],
+        "human_review_rate": 0.625,
+        "citation_validity_rate": 1.0,
+        "report_checks_pass_rate": 0.9375,
+        "unsupported_approvals": 0,
+        "unsupported_denials": 0
+      },
+      "labeled_claims_per_run": 16,
+      "deterministic_output": true,
+      "cli_seconds": [
+        16.241,
+        13.747,
+        12.794
+      ],
+      "median_cli_seconds": 13.747,
+      "mean_cli_seconds": 14.260666666666667,
+      "p95_cli_seconds": 16.241,
+      "median_amortized_ms_per_claim": 859.19,
+      "labels_sha256": "f4b030cf483c432a9d751ca87128d7746f767f6213373c89a70c1c29948c688e"
+    },
+    "release_audit": {
+      "status": "evaluated",
+      "metrics": {
+        "accuracy": 1.0,
+        "per_class": {
+          "covered": {
+            "support": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "not_covered": {
+            "support": 3,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "human_review": {
+            "support": 30,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "macro_f1": 1.0,
+        "incorrect_automatic_approvals": 0,
+        "incorrect_automatic_denials": 0,
+        "automatic_decision_coverage": 0.23076923076923078,
+        "automatic_decision_accuracy": 1.0,
+        "fraud_score_distribution": [
+          {
+            "score": null,
+            "count": 33
+          },
+          {
+            "score": 0.0,
+            "count": 6
+          }
+        ],
+        "human_review_rate": 0.7692307692307693,
+        "citation_validity_rate": 1.0,
+        "report_checks_pass_rate": 1.0,
+        "unsupported_approvals": 0,
+        "unsupported_denials": 0
+      },
+      "labeled_claims_per_run": 13,
+      "deterministic_output": true,
+      "cli_seconds": [
+        9.185,
+        10.777,
+        11.487
+      ],
+      "median_cli_seconds": 10.777,
+      "mean_cli_seconds": 10.483,
+      "p95_cli_seconds": 11.487,
+      "median_amortized_ms_per_claim": 829.0,
+      "labels_sha256": "48869188cd0d24709bc63493ddb17229c778bb1307fa7b589c9144d3946d0aa9"
+    },
+    "release_holdout": {
+      "status": "evaluated",
+      "metrics": {
+        "accuracy": 0.9444444444444444,
+        "per_class": {
+          "covered": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8
+          },
+          "not_covered": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "human_review": {
+            "support": 36,
+            "precision": 0.9230769230769231,
+            "recall": 1.0,
+            "f1": 0.96
+          }
+        },
+        "macro_f1": 0.92,
+        "incorrect_automatic_approvals": 0,
+        "incorrect_automatic_denials": 0,
+        "automatic_decision_coverage": 0.2777777777777778,
+        "automatic_decision_accuracy": 1.0,
+        "fraud_score_distribution": [
+          {
+            "score": null,
+            "count": 45
+          },
+          {
+            "score": 0.0,
+            "count": 9
+          }
+        ],
+        "human_review_rate": 0.7222222222222222,
+        "citation_validity_rate": 1.0,
+        "report_checks_pass_rate": 0.9444444444444444,
+        "unsupported_approvals": 0,
+        "unsupported_denials": 0
+      },
+      "labeled_claims_per_run": 18,
+      "deterministic_output": true,
+      "cli_seconds": [
+        13.956,
+        12.403,
+        10.468
+      ],
+      "median_cli_seconds": 12.403,
+      "mean_cli_seconds": 12.275666666666666,
+      "p95_cli_seconds": 13.956,
+      "median_amortized_ms_per_claim": 689.06,
+      "labels_sha256": "873d981cc00bb9a25a1066237681f4ed118a94152ad4e3d410823a5d970092c7"
+    },
+    "payment_regressions": {
+      "status": "evaluated",
+      "metrics": {
+        "accuracy": 1.0,
+        "per_class": {
+          "covered": {
+            "support": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "not_covered": {
+            "support": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "human_review": {
+            "support": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "macro_f1": 0.6666666666666666,
+        "incorrect_automatic_approvals": 0,
+        "incorrect_automatic_denials": 0,
+        "automatic_decision_coverage": 0.3333333333333333,
+        "automatic_decision_accuracy": 1.0,
+        "fraud_score_distribution": [
+          {
+            "score": 0.0,
+            "count": 6
+          },
+          {
+            "score": null,
+            "count": 12
+          }
+        ],
+        "human_review_rate": 0.6666666666666666,
+        "citation_validity_rate": 1.0,
+        "report_checks_pass_rate": 1.0,
+        "unsupported_approvals": 0,
+        "unsupported_denials": 0
+      },
+      "labeled_claims_per_run": 6,
+      "deterministic_output": true,
+      "cli_seconds": [
+        7.567,
+        6.977,
+        7.192
+      ],
+      "median_cli_seconds": 7.192,
+      "mean_cli_seconds": 7.245333333333334,
+      "p95_cli_seconds": 7.567,
+      "median_amortized_ms_per_claim": 1198.67,
+      "labels_sha256": "5ed623ece9cf40b5c7dcd19c5524178925a7ced54596c38d6f9764e22821e511"
+    }
+  },
+  "extensions": {
+    "holdout": {
+      "count": 200,
+      "accuracy": 0.965,
+      "macro_f1": 0.9644624381466487,
+      "automatic_coverage": 0.365,
+      "automatic_precision": 1.0,
+      "review_rate": 0.635,
+      "review_recall": 1.0,
+      "unsupported_approvals": 0,
+      "unsupported_denials": 0,
+      "citations_valid": 190,
+      "citations_applicable": 190
+    },
+    "speech": {
+      "count": 6,
+      "WER": 0.06521739130434782,
+      "CER": 0.022727272727272728,
+      "assertion_accuracy": 0.6666666666666666,
+      "median_seconds": 7.134618350013625
     }
   }
 }

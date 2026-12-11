@@ -3,9 +3,10 @@ from dataclasses import asdict, dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
 
+from .arbiter import quote_scope_mismatches
 from .claim_semantics import (
-    MECHANICAL_PARTS, POSITIONS, SIDES, Narrative, compare_scope, interpret_narrative, normalized, scope_observations,
-    scope_parts,
+    DAMAGE_TYPE_PHRASES, MECHANICAL_PARTS, POSITIONS, SIDES, Narrative, compare_scope, interpret_narrative,
+    normalized, scope_observations, scope_parts,
 )
 from .contracts import COVERAGE_CODES
 from .fraud import FraudConfig
@@ -123,7 +124,7 @@ def opposite_zones(first_text: str, second_text: str) -> bool:
     return False
 
 
-def repair_proof(estimate: Estimate, interpretation: Narrative) -> tuple[RepairProof | None, list[str]]:
+def repair_proof(estimate: Estimate, interpretation: Narrative) -> tuple[RepairProof | None, list[str], list[Finding]]:
     items = values(estimate.records, "repair_item")
     sources = items or values(estimate.records, "repair_scope")
     components, relations = [], []
@@ -141,18 +142,39 @@ def repair_proof(estimate: Estimate, interpretation: Narrative) -> tuple[RepairP
             relations.append(relation)
             components.append({**asdict(component), "incident_relationship": relation})
     eligible = list(dict.fromkeys(row["evidence_id"] for row in components if row["incident_relationship"] == "matched"))
-    if not eligible or interpretation.damage_relation != "associated":
-        return None, relations
+    findings = []
     if items:
-        totals = {int(Decimal(total) * 100) for total, _ in values(estimate.records, "repair_total_eur")}
-        supported = set(relations) <= {"matched", "unrelated"} and totals == {sum(row["amount_cents"] for row in components)}
-        if not supported:
-            return None, [*relations, "unreconciled_items"]
-    elif set(relations) != {"matched"} or (
-        interpretation.lateral and not interpretation.damage and len({row["side"] for row in components}) != 1
-    ):
-        return None, relations
-    return RepairProof(components, eligible, bool(items)), relations
+        total_rows = values(estimate.records, "repair_total_eur")
+        totals = {int(Decimal(total) * 100) for total, _ in total_rows}
+        scopes = values(estimate.records, "repair_scope")
+        declared = [asdict(component) for text, row in scopes
+                    for component in scope_observations(text, evidence_id=row["evidence_id"])]
+        missing, unlisted = quote_scope_mismatches(declared, components)
+        by_id = {row["evidence_id"]: row for row in estimate.records}
+        if not declared or missing:
+            findings.append(finding(
+                "quote_declared_scope_unpriced", "uncertain",
+                "The priced lines do not establish the full declared repair scope.",
+                *(by_id[row["evidence_id"]] for row in missing), *(row for _, row in items), material=True,
+            ))
+        if unlisted:
+            findings.append(finding(
+                "quote_priced_component_unlisted", "uncertain",
+                "A priced component is missing from the quote’s declared repair scope.",
+                *(by_id[row["evidence_id"]] for row in unlisted), *(row for _, row in scopes), material=True,
+            ))
+        if totals != {sum(row["amount_cents"] for row in components)}:
+            findings.append(finding(
+                "quote_items_total_mismatch", "uncertain", "The priced lines do not add up to the quote total.",
+                *(row for _, row in total_rows), *(row for _, row in items), material=True,
+            ))
+        if findings or set(relations) - {"matched", "unrelated"}:
+            return None, [*relations, "unreconciled_items"], findings
+    elif set(relations) != {"matched"}:
+        return None, relations, findings
+    if not eligible or interpretation.damage_relation != "associated":
+        return None, relations, findings
+    return RepairProof(components, eligible, bool(items)), relations, findings
 
 
 def examine_estimate(
@@ -196,7 +218,10 @@ def examine_estimate(
         ))
         return False
     declared_description, description_row = description
-    proof, relations = repair_proof(estimate, interpretation) if stated_event == "collision" else (None, [])
+    proof, relations, quote_findings = (
+        repair_proof(estimate, interpretation) if stated_event == "collision" else (None, [], [])
+    )
+    comparison.findings.extend(quote_findings)
     generic_damage = re.search(r"\b(?:damage (?:reported|observed)|(?:reported|observed) damage|vehicle damaged|"
                                r"(?:dommages|degats) (?:signales|constates))\b", normalized(declared_description or ""))
     # A submitted bodywork quote may support triage of an explicitly described generic loss.
@@ -211,7 +236,7 @@ def examine_estimate(
     elif stated_event == "collision":
         if "conflicting" in relations:
             comparison.findings.append(finding(
-                "damage_zone_conflict", "contradiction", "The reported and estimated attributes conflict for the same part.",
+                "damage_zone_conflict", "contradiction", "The estimate conflicts with the reported contact area or component attributes.",
                 description_row, scope_row, material=True,
             ))
         comparison.findings.append(finding(
@@ -270,12 +295,49 @@ def comparable_zones(left: str, right: str) -> bool:
                for axis in ({"left", "right"}, {"front", "rear"}))
 
 
-def compare_observations(records: list[dict], config: FraudConfig, document_failures: int = 0) -> Comparison:
+def audio_findings(records, form, date_row, incident_day, written, estimates):
+    result = []
+    for row in records:
+        if row.get("extraction_method") != "whisper_segment":
+            continue
+        attrs = row["attributes"]
+        if attrs["uncertain"]:
+            result.append(finding("uncertain_transcription", "uncertain",
+                                  "A recording could not be transcribed reliably.", row, material=True))
+            continue
+        spoken = interpret_narrative(attrs["text"], row["evidence_id"])
+        if ({spoken.collision, written.collision} == {"denied", "affirmed"}
+                or spoken.mechanical == "affirmed" and spoken.collision == "denied" and written.collision == "affirmed"
+                or written.mechanical == "affirmed" and written.collision == "denied" and spoken.collision == "affirmed"):
+            result.append(finding("audio_event_conflict", "contradiction",
+                                  "The audio transcription and written statement disagree about a collision.",
+                                  row, form, material=True))
+        if spoken.asserted_date and incident_day and spoken.asserted_date != incident_day:
+            result.append(finding("audio_date_conflict", "contradiction",
+                                  "The incident date transcribed from audio differs from the form date.",
+                                  row, date_row, material=True))
+            for estimate in estimates:
+                for quote_day, quote_row in values(estimate.records, "estimate_date"):
+                    if incident_day <= quote_day < spoken.asserted_date:
+                        result.append(finding("audio_quote_chronology_conflict", "contradiction",
+                                              "The quote predates the incident date transcribed from audio.",
+                                              row, quote_row, material=True))
+    return result
+
+
+def compare_observations(records: list[dict], config: FraudConfig, document_failures: int = 0,
+                         audio_failures: int = 0) -> Comparison:
     forms = [row for row in records if row.get("extraction_method") == "form_field"]
     description = first(forms, "incident_description")
     interpretation = interpret_narrative(description[0] or "", description[1]["evidence_id"] if description[1] else None)
     event, event_row, event_conflict = reported_event(forms, interpretation)
     incident_date, incident = first(forms, "incident_date")
+    if interpretation.asserted_date and incident_date and interpretation.asserted_date != incident_date:
+        event = "unresolved"
+        event_conflict = finding(
+            "narrative_date_conflict", "contradiction", "The date asserted in the narrative differs from the form date.",
+            description[1], incident, material=True,
+        )
     comparison = Comparison(event, event_row, incident, [], [], False)
     findings = comparison.findings
     if event_conflict:
@@ -290,10 +352,15 @@ def compare_observations(records: list[dict], config: FraudConfig, document_fail
     documents: dict[str, list[dict]] = {}
     synthetic_images: dict[str, dict] = {}
     detector_regions = []
+    detector_present = False
     raster_rows = []
     if interpretation.damage_relation == "pre_existing":
         findings.append(finding("preexisting_damage_reported", "uncertain",
                                 "The narrative mentions prior damage and eligibility needs review.",
+                                description[1], material=True))
+    if interpretation.assertion == "near_miss":
+        findings.append(finding("collision_avoidance_reported", "uncertain",
+                                "The narrative reports avoidance and does not establish a collision.",
                                 description[1], material=True))
     if interpretation.damage_relation == "denied":
         findings.append(finding("incident_damage_denied", "uncertain",
@@ -303,6 +370,10 @@ def compare_observations(records: list[dict], config: FraudConfig, document_fail
         findings.append(finding("document_extraction_incomplete", "missing",
                                 "At least one submitted document could not be fully processed.",
                                 material=True, document_failures=document_failures))
+    if audio_failures:
+        findings.append(finding("audio_extraction_incomplete", "missing",
+                                "At least one submitted recording needs to be checked by a reviewer.",
+                                material=True, audio_failures=audio_failures))
     for record in records:
         method = record.get("extraction_method")
         digest = record.get("attachment_sha256")
@@ -322,6 +393,19 @@ def compare_observations(records: list[dict], config: FraudConfig, document_fail
                 findings.append(finding("low_detector_score", "uncertain", "Detector region was excluded from comparisons.",
                                         record))
             else:
+                detector_present = True
+                if label in DAMAGE_TYPE_PHRASES:
+                    if (event == "collision" and not event_conflict and interpretation.damage_relation == "associated"
+                            and label in interpretation.reported_damage_types):
+                        findings.append(finding(
+                            "damage_type_agreement", "advisory",
+                            "The reported and detected damage types agree. Location, age and cause are unverified.",
+                            description[1], record, damage_type=label,
+                        ))
+                    else:
+                        findings.append(finding("detector_zone_unresolved", "uncertain",
+                                                "Detector label does not identify a vehicle-side zone.", record))
+                    continue
                 detector_regions.append((label, record))
                 if description[0] and comparable_zones(label, description[0]):
                     comparison.comparable_damage = True
@@ -340,6 +424,7 @@ def compare_observations(records: list[dict], config: FraudConfig, document_fail
         if examine_estimate(Estimate(digest, rows), comparison, first(forms, "declared_amount_eur"), description,
                             interpretation):
             comparison.comparable_estimate = True
+    findings.extend(audio_findings(records, description[1], incident, incident_date, interpretation, comparison.relevant_documents))
     for estimate in comparison.relevant_documents:
         scope, scope_row = first(estimate.records, "repair_scope")
         for label, region in detector_regions:
@@ -370,7 +455,7 @@ def compare_observations(records: list[dict], config: FraudConfig, document_fail
                                 *(row for _, row in totals), material=True))
     if not any(row["source_type"] == "image" for row in records):
         findings.append(finding("missing_image_observation", "missing", "No image observation was available."))
-    elif raster_rows and not detector_regions:
+    elif raster_rows and not detector_present:
         findings.append(finding("damage_inference_unavailable", "uncertain",
                                 "Raster geometry provides no accepted damage-zone inference.", *raster_rows))
     if event == "collision" and not comparison.relevant_documents:

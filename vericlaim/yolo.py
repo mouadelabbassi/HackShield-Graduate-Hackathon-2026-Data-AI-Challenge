@@ -3,6 +3,7 @@ import json
 import math
 import os
 import re
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -89,9 +90,13 @@ def read_bundle(manifest: Path, digest: str) -> Bundle:
                 or artifacts.keys() - {"checkpoint", "classes", "preprocessing", "inference", "evaluation"}):
             raise BundleError("Unsupported segmentation bundle manifest.")
         checkpoint = artifacts["checkpoint"]
-        if (not ARTIFACT_NAME.fullmatch(checkpoint["file"]) or Path(checkpoint["file"]).suffix != ".pt"
+        if (not ARTIFACT_NAME.fullmatch(checkpoint["file"]) or Path(checkpoint["file"]).suffix not in {".pt", ".onnx"}
                 or not DIGEST.fullmatch(checkpoint["sha256"])):
-            raise BundleError("Expected a pinned local .pt checkpoint.")
+            raise BundleError("Expected a pinned local .pt or .onnx model.")
+        if Path(checkpoint["file"]).suffix == ".onnx" and any(
+            not DIGEST.fullmatch(data[key]) for key in ("source_manifest_sha256", "source_checkpoint_sha256")
+        ):
+            raise BundleError("Expected the original export and checkpoint digests.")
 
         def metadata(key):
             entry = artifacts[key]
@@ -127,7 +132,17 @@ def read_bundle(manifest: Path, digest: str) -> Bundle:
         ):
             raise BundleError("Invalid segmentation evaluation metadata.")
         if evaluation is not None:
-            evaluation = {key: evaluation[key] for key in ("images", "split", "metrics")}
+            fields = ["images", "split", "metrics"]
+            if "development_gate_passed" in evaluation:
+                if type(evaluation["development_gate_passed"]) is not bool:
+                    raise BundleError("Invalid development gate status.")
+                fields.append("development_gate_passed")
+            for key in ("excluded", "near_duplicate_screen_count"):
+                if key in evaluation:
+                    if type(evaluation[key]) is not int or evaluation[key] < 0:
+                        raise BundleError("Invalid evaluation screening counts.")
+                    fields.append(key)
+            evaluation = {key: evaluation[key] for key in fields}
         return Bundle(root, model_id, revision, checkpoint["file"], checkpoint["sha256"],
                       tuple((row["source"], row["label"]) for row in classes), size, score, iou, limit, masks, evaluation,
                       tuple(thresholds))
@@ -186,52 +201,76 @@ class YoloDamageDetector:
     revision: str
     device: str = "cpu"
 
-    def predict(self, image) -> list[DamageDetection]:
-        if image.mode != "RGB" or not 0 < max(image.size) <= MAX_DETECTOR_EDGE:
-            raise DetectorInvalidOutput("Expected the existing normalized RGB image.")
+    @contextmanager
+    def loaded_model(self):
         with TemporaryDirectory(prefix="vericlaim-yolo-") as folder:
             try:
                 bundle = read_bundle(self.manifest, self.manifest_sha256)
                 if (bundle.model_id, bundle.revision) != (self.model_id, self.revision):
                     raise BundleError("Configured model identity changed.")
-                local_checkpoint = Path(folder) / "model.pt"
+                suffix = Path(bundle.checkpoint).suffix
+                local_checkpoint = Path(folder) / ("model" + suffix)
                 with local_checkpoint.open("xb") as target:
                     checked_file(bundle.root, bundle.checkpoint, bundle.checkpoint_digest, MAX_CHECKPOINT, target)
-                os.environ.update(YOLO_AUTOINSTALL="false", YOLO_CONFIG_DIR=folder, OMP_NUM_THREADS="2")
+                os.environ.update(YOLO_AUTOINSTALL="false", YOLO_OFFLINE="true", YOLO_CONFIG_DIR=folder,
+                                  OMP_NUM_THREADS="2")
                 from ultralytics import YOLO, settings
+                import torch
 
                 settings.update({"sync": False})
-                if self.device != "cpu":
-                    from torch import cuda
+                torch.set_num_threads(2)
+                if suffix == ".onnx":
+                    import onnxruntime
 
-                    if not cuda.is_available() or int(self.device) >= cuda.device_count():
+                    if self.device != "cpu" and "CUDAExecutionProvider" not in onnxruntime.get_available_providers():
+                        raise DetectorUnavailable("The ONNX Runtime CUDA provider is unavailable.")
+                if self.device != "cpu":
+                    if not torch.cuda.is_available() or int(self.device) >= torch.cuda.device_count():
                         raise DetectorUnavailable("The requested GPU is not available.")
             except (OSError, BundleError, ImportError) as error:
                 raise DetectorUnavailable("The local checkpoint or its inference dependencies are unavailable.") from error
-            model = YOLO(str(local_checkpoint))
+            model = YOLO(str(local_checkpoint), task="segment" if suffix == ".onnx" else None)
             if model.task != "segment":
                 raise DetectorInvalidOutput("The checkpoint is not a segmentation model.")
-            results = model.predict(source=image, device=self.device, imgsz=bundle.image_size,
-                                    conf=bundle.confidence, iou=bundle.iou, max_det=bundle.max_detections,
-                                    rect=False, half=False, agnostic_nms=False, augment=False, retina_masks=bundle.masks,
-                                    verbose=False, save=False, stream=False)
+            yield model, bundle
+
+    def model_results(self, model, bundle: Bundle, image):
+        if image.mode != "RGB" or not 0 < max(image.size) <= MAX_DETECTOR_EDGE:
+            raise DetectorInvalidOutput("Expected the existing normalized RGB image.")
+        results = model.predict(source=image, device=self.device, imgsz=bundle.image_size,
+                                conf=bundle.confidence, iou=bundle.iou, max_det=bundle.max_detections, quantize=32,
+                                rect=False, agnostic_nms=False, augment=False, retina_masks=bundle.masks,
+                                verbose=False, save=False, stream=False)
+        if bundle.checkpoint.endswith(".onnx") and self.device != "cpu":
+            if "CUDAExecutionProvider" not in model.predictor.model.backend.session.get_providers():
+                raise DetectorUnavailable("The ONNX session could not enable CUDA.")
+        return results
+
+    def predict(self, image) -> list[DamageDetection]:
+        with self.loaded_model() as (model, bundle):
+            results = self.model_results(model, bundle, image)
             return decode_results(results, bundle, *image.size)
 
 
 def configure_detector(manifest: Path | None, digest: str | None, device: str = "cpu") -> tuple[YoloDamageDetector | None, dict]:
     if manifest is None and digest is None:
-        return None, {"status": "unavailable", "message": "No verified damage model bundle is configured."}
+        return None, {"status": "unavailable", "configuration": "not_configured",
+                      "message": "Automated photo analysis is off for this session. You can still upload and inspect original photos."}
     if manifest is None or digest is None or not re.fullmatch(r"cpu|[0-9]{1,2}", device):
-        return None, {"status": "unavailable", "message": "Provide a manifest SHA-256 and CPU or one GPU index."}
+        return None, {"status": "unavailable", "configuration": "verification_failed",
+                      "message": "Provide a manifest SHA-256 and CPU or one GPU index."}
     try:
         bundle = read_bundle(manifest, digest)
         checked_file(bundle.root, bundle.checkpoint, bundle.checkpoint_digest, MAX_CHECKPOINT, digest_only=True)
     except BundleError as error:
-        return None, {"status": "unavailable", "message": str(error)}
+        return None, {"status": "unavailable", "configuration": "verification_failed", "message": str(error)}
     except (OSError, ValueError):
-        return None, {"status": "unavailable", "message": "The checkpoint file is unavailable."}
+        return None, {"status": "unavailable", "configuration": "verification_failed",
+                      "message": "The checkpoint file is unavailable."}
     return YoloDamageDetector(manifest.absolute(), digest, bundle.model_id, bundle.revision, device), {
         "status": "configured", "model_id": bundle.model_id, "revision": bundle.revision, "device": device,
+        "format": Path(bundle.checkpoint).suffix[1:],
         "manifest_sha256": digest,
-        "message": "Bundle checksums verified. See attachment results for inference status.", "evaluation": bundle.evaluation,
+        "message": "Automated photo analysis is enabled. Bundle checksums passed. Each photo shows its own analysis result.",
+        "evaluation": bundle.evaluation,
     }

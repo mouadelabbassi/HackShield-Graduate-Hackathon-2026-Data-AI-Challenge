@@ -1,0 +1,370 @@
+{
+  "metrics": {
+    "baseline": {
+      "accuracy": 0.75,
+      "macro_f1": 0.7733333333333333,
+      "abstention": 0.4375,
+      "confusion": [
+        [
+          "auto",
+          "auto",
+          2
+        ],
+        [
+          "auto",
+          "unknown",
+          2
+        ],
+        [
+          "health",
+          "health",
+          2
+        ],
+        [
+          "health",
+          "unknown",
+          1
+        ],
+        [
+          "home",
+          "home",
+          3
+        ],
+        [
+          "liability",
+          "liability",
+          2
+        ],
+        [
+          "liability",
+          "unknown",
+          1
+        ],
+        [
+          "unknown",
+          "unknown",
+          3
+        ]
+      ]
+    },
+    "predicted": {
+      "accuracy": 0.1875,
+      "macro_f1": 0.06315789473684211,
+      "abstention": 1.0,
+      "confusion": [
+        [
+          "auto",
+          "unknown",
+          4
+        ],
+        [
+          "health",
+          "unknown",
+          3
+        ],
+        [
+          "home",
+          "unknown",
+          3
+        ],
+        [
+          "liability",
+          "unknown",
+          3
+        ],
+        [
+          "unknown",
+          "unknown",
+          3
+        ]
+      ]
+    }
+  },
+  "nli_successes": 16,
+  "seconds": {
+    "samples": 16,
+    "mean": 8.995595149994188,
+    "median": 8.840775049990043,
+    "p95": 10.511404699995182
+  },
+  "lexical_seconds": {
+    "samples": 16,
+    "mean": 0.00012449999485397711,
+    "median": 0.00011745002120733261,
+    "p95": 0.0001965999836102128
+  },
+  "rows": [
+    {
+      "baseline": "auto",
+      "predicted": "unknown",
+      "backend": "nli",
+      "status": "abstained",
+      "scores": {
+        "auto": 0.04226967319846153,
+        "home": 0.04531212896108627,
+        "liability": 0.05603208765387535,
+        "health": 0.0775686502456665
+      },
+      "model_revision": "f1920d10296efd121a601b2161e8de9fa0c934a6c0331cd1764fd09a06a83041",
+      "expected": "auto",
+      "description": "The rear bumper cracked when a van backed into me.",
+      "seconds": 9.6706788999727,
+      "lexical_seconds": 8.050003089010715e-05
+    },
+    {
+      "baseline": "unknown",
+      "predicted": "unknown",
+      "backend": "nli",
+      "status": "abstained",
+      "scores": {
+        "auto": 0.0642796978354454,
+        "home": 0.09104380756616592,
+        "liability": 0.0728575810790062,
+        "health": 0.05786468833684921
+      },
+      "model_revision": "f1920d10296efd121a601b2161e8de9fa0c934a6c0331cd1764fd09a06a83041",
+      "expected": "auto",
+      "description": "Le pare-chocs arrière est fissuré après un accrochage.",
+      "seconds": 9.512902299989946,
+      "lexical_seconds": 0.00011389993596822023
+    },
+    {
+      "baseline": "unknown",
+      "predicted": "unknown",
+      "backend": "nli",
+      "status": "abstained",
+      "scores": {
+        "auto": 0.07721877098083496,
+        "home": 0.04911481961607933,
+        "liability": 0.051894012838602066,
+        "health": 0.06404493749141693
+      },
+      "model_revision": "f1920d10296efd121a601b2161e8de9fa0c934a6c0331cd1764fd09a06a83041",
+      "expected": "auto",
+      "description": "A truck struck the left front door.",
+      "seconds": 9.356173900072463,
+      "lexical_seconds": 8.819997310638428e-05
+    },
+    {
+      "baseline": "auto",
+      "predicted": "unknown",
+      "backend": "nli",
+      "status": "abstained",
+      "scores": {
+        "auto": 0.040880706161260605,
+        "home": 0.021010035648941994,
+        "liability": 0.014981880784034729,
+        "health": 0.049931395798921585
+      },
+      "model_revision": "f1920d10296efd121a601b2161e8de9fa0c934a6c0331cd1764fd09a06a83041",
+      "expected": "auto",
+      "description": "Mon véhicule est tombé en panne pendant le trajet.",
+      "seconds": 10.511404699995182,
+      "lexical_seconds": 0.00011760008055716753
+    },
+    {
+      "baseline": "home",
+      "predicted": "unknown",
+      "backend": "nli",
+      "status": "abstained",
+      "scores": {
+        "auto": 0.06417552381753922,
+        "home": 0.12302339822053909,
+        "liability": 0.07068649679422379,
+        "health": 0.03926675766706467
+      },
+      "model_revision": "f1920d10296efd121a601b2161e8de9fa0c934a6c0331cd1764fd09a06a83041",
+      "expected": "home",
+      "description": "The ceiling and furniture were ruined by a burst pipe in my apartment.",
+      "seconds": 8.451331799966283,
+      "lexical_seconds": 0.00012820004485547543
+    },
+    {
+      "baseline": "home",
+      "predicted": "unknown",
+      "backend": "nli",
+      "status": "abstained",
+      "scores": {
+        "auto": 0.025371471419930458,
+        "home": 0.10621357709169388,
+        "liability": 0.015961017459630966,
+        "health": 0.06319345533847809
+      },
+      "model_revision": "f1920d10296efd121a601b2161e8de9fa0c934a6c0331cd1764fd09a06a83041",
+      "expected": "home",
+      "description": "Une fuite a endommagé les meubles de mon appartement.",
+      "seconds": 9.018047799938358,
+      "lexical_seconds": 0.00013489997945725918
+    },
+    {
+      "baseline": "home",
+      "predicted": "unknown",
+      "backend": "nli",
+      "status": "abstained",
+      "scores": {
+        "auto": 0.04328499361872673,
+        "home": 0.083988256752491,
+        "liability": 0.05005735903978348,
+        "health": 0.04477380961179733
+      },
+      "model_revision": "f1920d10296efd121a601b2161e8de9fa0c934a6c0331cd1764fd09a06a83041",
+      "expected": "home",
+      "description": "Hail broke the roof tiles.",
+      "seconds": 8.594302200013772,
+      "lexical_seconds": 8.020002860575914e-05
+    },
+    {
+      "baseline": "unknown",
+      "predicted": "unknown",
+      "backend": "nli",
+      "status": "abstained",
+      "scores": {
+        "auto": 0.09103014320135117,
+        "home": 0.05714434012770653,
+        "liability": 0.056275445967912674,
+        "health": 0.305599182844162
+      },
+      "model_revision": "f1920d10296efd121a601b2161e8de9fa0c934a6c0331cd1764fd09a06a83041",
+      "expected": "health",
+      "description": "Reimbursement requested for prescribed medication.",
+      "seconds": 8.875565700000152,
+      "lexical_seconds": 0.0001865999074652791
+    },
+    {
+      "baseline": "health",
+      "predicted": "unknown",
+      "backend": "nli",
+      "status": "abstained",
+      "scores": {
+        "auto": 0.07656244933605194,
+        "home": 0.09009695798158646,
+        "liability": 0.09303176403045654,
+        "health": 0.18354324996471405
+      },
+      "model_revision": "f1920d10296efd121a601b2161e8de9fa0c934a6c0331cd1764fd09a06a83041",
+      "expected": "health",
+      "description": "The hospital invoice includes surgery and inpatient care.",
+      "seconds": 10.281708700000308,
+      "lexical_seconds": 0.0001965999836102128
+    },
+    {
+      "baseline": "health",
+      "predicted": "unknown",
+      "backend": "nli",
+      "status": "abstained",
+      "scores": {
+        "auto": 0.04544680565595627,
+        "home": 0.08650718629360199,
+        "liability": 0.06422992050647736,
+        "health": 0.17982985079288483
+      },
+      "model_revision": "f1920d10296efd121a601b2161e8de9fa0c934a6c0331cd1764fd09a06a83041",
+      "expected": "health",
+      "description": "Remboursement demandé après une intervention à la clinique.",
+      "seconds": 8.37564049998764,
+      "lexical_seconds": 0.00011729996185749769
+    },
+    {
+      "baseline": "unknown",
+      "predicted": "unknown",
+      "backend": "nli",
+      "status": "abstained",
+      "scores": {
+        "auto": 0.13620443642139435,
+        "home": 0.07901325821876526,
+        "liability": 0.07596059888601303,
+        "health": 0.07413015514612198
+      },
+      "model_revision": "f1920d10296efd121a601b2161e8de9fa0c934a6c0331cd1764fd09a06a83041",
+      "expected": "liability",
+      "description": "Our dog injured a pedestrian and the pedestrian is seeking damages.",
+      "seconds": 8.705743900034577,
+      "lexical_seconds": 0.00011669995728880167
+    },
+    {
+      "baseline": "liability",
+      "predicted": "unknown",
+      "backend": "nli",
+      "status": "abstained",
+      "scores": {
+        "auto": 0.11246141046285629,
+        "home": 0.13866859674453735,
+        "liability": 0.12403053045272827,
+        "health": 0.15436869859695435
+      },
+      "model_revision": "f1920d10296efd121a601b2161e8de9fa0c934a6c0331cd1764fd09a06a83041",
+      "expected": "liability",
+      "description": "Un tiers réclame une indemnisation après une chute chez moi.",
+      "seconds": 8.358936100034043,
+      "lexical_seconds": 0.0001463999506086111
+    },
+    {
+      "baseline": "liability",
+      "predicted": "unknown",
+      "backend": "nli",
+      "status": "abstained",
+      "scores": {
+        "auto": 0.17110218107700348,
+        "home": 0.13916432857513428,
+        "liability": 0.13509418070316315,
+        "health": 0.055347878485918045
+      },
+      "model_revision": "f1920d10296efd121a601b2161e8de9fa0c934a6c0331cd1764fd09a06a83041",
+      "expected": "liability",
+      "description": "Civil liability for damage to a neighbour's belongings.",
+      "seconds": 8.911248099990189,
+      "lexical_seconds": 0.0001596000511199236
+    },
+    {
+      "baseline": "unknown",
+      "predicted": "unknown",
+      "backend": "nli",
+      "status": "abstained",
+      "scores": {
+        "auto": 0.04938456416130066,
+        "home": 0.053188834339380264,
+        "liability": 0.06343244761228561,
+        "health": 0.06449298560619354
+      },
+      "model_revision": "f1920d10296efd121a601b2161e8de9fa0c934a6c0331cd1764fd09a06a83041",
+      "expected": "unknown",
+      "description": "The file contains no incident details.",
+      "seconds": 8.26320799998939,
+      "lexical_seconds": 0.0001012999564409256
+    },
+    {
+      "baseline": "unknown",
+      "predicted": "unknown",
+      "backend": "nli",
+      "status": "abstained",
+      "scores": {
+        "auto": 0.04001416265964508,
+        "home": 0.008744385093450546,
+        "liability": 0.028968309983611107,
+        "health": 0.06037719547748566
+      },
+      "model_revision": "f1920d10296efd121a601b2161e8de9fa0c934a6c0331cd1764fd09a06a83041",
+      "expected": "unknown",
+      "description": "Un événement a été signalé, sans autre précision.",
+      "seconds": 8.236645399942063,
+      "lexical_seconds": 0.00013240007683634758
+    },
+    {
+      "baseline": "unknown",
+      "predicted": "unknown",
+      "backend": "nli",
+      "status": "abstained",
+      "scores": {
+        "auto": 0.0644315779209137,
+        "home": 0.060818787664175034,
+        "liability": 0.09056281298398972,
+        "health": 0.0765443667769432
+      },
+      "model_revision": "f1920d10296efd121a601b2161e8de9fa0c934a6c0331cd1764fd09a06a83041",
+      "expected": "unknown",
+      "description": "Please call me regarding our agreement.",
+      "seconds": 8.805984399979934,
+      "lexical_seconds": 9.159999899566174e-05
+    }
+  ]
+}

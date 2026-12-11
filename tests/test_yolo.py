@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from vericlaim.model_bundle import VEHIDE_CLASSES, convert_export, holdout_metrics
+from vericlaim.model_bundle import VEHIDE_CLASSES, convert_export, holdout_metrics, verify_onnx
 from vericlaim.specialist_evidence import valid_attachment_finding
 from vericlaim.specialists.image import DetectorInvalidOutput, DetectorUnavailable, run_detector
 from vericlaim.yolo import BundleError, configure_detector, decode_results, read_bundle
@@ -198,3 +198,100 @@ def test_reported_holdout_is_bound_to_the_frozen_config_and_revision():
     candidate["inference_config"] = {"profile": {"method": "flip", "nms": 0.7}}
     with pytest.raises(BundleError, match="configuration"):
         holdout_metrics(report, model, config)
+
+
+def onnx_notebook_export(folder, *, fault=None):
+    notebook_export(folder)
+    manifest = folder / "model_manifest.json"
+    data = json.loads(manifest.read_bytes())
+    data["onnx_parity_passed"] = True
+    data["development_constraint_met"] = False
+    config = json.loads((folder / "inference_config.json").read_bytes())
+    config["development_constraint_met"] = False
+    parity = {
+        "passed": True, "failures": [], "images": 1, "matched_detections": 1,
+        "criteria": {"box_iou_min": .98, "mask_iou_min": .95, "score_delta_max": .005},
+        "comparisons": [{"box_iou": .99, "mask_iou": .96, "score_delta": .001}],
+    }
+    if fault == "failed_intersection":
+        parity["comparisons"][0]["mask_iou"] = .92
+    selection = {"lock_id": data["revision"], "inference_config": config,
+                 "checkpoint_sha256": data["checkpoint_sha256"]}
+    if fault == "different_revision":
+        selection["lock_id"] = "other-model"
+    for name, value in {
+        "inference_config.json": config, "selection.json": selection, "onnx_parity.json": parity,
+        "metrics.json": {"holdout": None, "onnx_parity": {} if fault == "different_report" else parity},
+        "best.onnx": b"placeholder, graph verifier is exercised separately",
+    }.items():
+        raw = value if isinstance(value, bytes) else json.dumps(value).encode()
+        (folder / name).write_bytes(raw)
+        data["sha256"][name] = hashlib.sha256(raw).hexdigest()
+    raw = json.dumps(data).encode()
+    manifest.write_bytes(raw)
+    return hashlib.sha256(raw).hexdigest(), data["checkpoint_sha256"]
+
+
+@pytest.mark.parametrize("fault", [None, "failed_intersection", "different_report", "different_revision",
+                                   "wrong_checkpoint", "tampered_onnx"])
+def test_onnx_conversion_binds_graph_parity_checkpoint_and_profile(tmp_path, monkeypatch, fault):
+    source, output = tmp_path / "export", tmp_path / "runtime"
+    digest, checkpoint = onnx_notebook_export(source, fault=fault)
+    verified = []
+    monkeypatch.setattr("vericlaim.model_bundle.verify_onnx",
+                        lambda path, size: verified.append((path.read_bytes(), size)))
+    if fault == "wrong_checkpoint":
+        checkpoint = "1" * 64
+    if fault == "tampered_onnx":
+        (source / "best.onnx").write_bytes(b"substituted")
+    if fault:
+        with pytest.raises(BundleError):
+            convert_export(source, digest, output, onnx_export=True, checkpoint_sha256=checkpoint)
+        assert not output.exists() and not verified
+        return
+    manifest_sha = convert_export(source, digest, output, onnx_export=True, checkpoint_sha256=checkpoint)
+    assert verified == [((source / "best.onnx").read_bytes(), 768)]
+    assert not (output / "best.pt").exists()
+    manifest = output / "manifest.json"
+    assert json.loads(manifest.read_bytes())["source_checkpoint_sha256"] == checkpoint
+    assert read_bundle(manifest, manifest_sha).class_thresholds[:2] == (0.2, 0.30000000000000004)
+    assert configure_detector(manifest, manifest_sha)[1]["format"] == "onnx"
+    (output / "best.onnx").write_bytes(b"substituted")
+    assert configure_detector(manifest, manifest_sha)[1]["status"] == "unavailable"
+
+
+@pytest.mark.parametrize("fault", [None, "external", "custom_domain", "wrong_dimensions", "unsafe_metadata",
+                                   "end_to_end_nms", "backend_field_override"])
+def test_onnx_verifier_rejects_nonstandalone_or_incompatible_graphs(tmp_path, fault):
+    onnx = pytest.importorskip("onnx")
+    helper, types = onnx.helper, onnx.TensorProto
+    output_shapes = ((1, 43, 12096), (1, 32, 192, 192))
+    dims = [1, 3, 640 if fault == "wrong_dimensions" else 768, 768]
+    input_info = helper.make_tensor_value_info("image", types.FLOAT, dims)
+    outputs = [helper.make_tensor_value_info(f"output{i}", types.FLOAT, shape)
+               for i, shape in enumerate(output_shapes)]
+    sizes = [helper.make_tensor(f"shape{i}", types.INT64, [4 if i else 3], shape)
+             for i, shape in enumerate(output_shapes)]
+    nodes = [helper.make_node("ConstantOfShape", [value.name], [outputs[i].name])
+             for i, value in enumerate(sizes)]
+    graph = helper.make_graph(nodes, "verification", [input_info], outputs, sizes)
+    model = helper.make_model(graph)
+    names = {index: pair[0] for index, pair in enumerate(VEHIDE_CLASSES)}
+    metadata = {"task": "segment", "names": "str(1)" if fault == "unsafe_metadata" else str(names),
+                "stride": "32", "batch": "1", "channels": "3", "imgsz": "[768, 768]", "end2end": "False",
+                "args": str({"nms": fault == "end_to_end_nms", "dynamic": False, "quantize": 32})}
+    if fault == "backend_field_override":
+        metadata["session"] = "override"
+    helper.set_model_props(model, metadata)
+    if fault == "external":
+        model.graph.initializer[0].data_location = types.EXTERNAL
+        model.graph.initializer[0].external_data.add(key="location", value="elsewhere.bin")
+    if fault == "custom_domain":
+        model.graph.node[0].domain = "custom.inference"
+    filename = tmp_path / "model.onnx"
+    filename.write_bytes(model.SerializeToString())
+    if fault:
+        with pytest.raises(BundleError):
+            verify_onnx(filename, 768)
+    else:
+        verify_onnx(filename, 768)

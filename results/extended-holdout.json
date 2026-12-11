@@ -1,0 +1,4278 @@
+{
+  "dataset_sha256": "8241dd2b0c352d5b54a5a8e9e88bff22ae6a0939ce3c8f56e75818ec63b9f88b",
+  "count": 200,
+  "scope": "Developer-authored synthetic holdout. Labels frozen before execution. No insurance expert validation.",
+  "metrics": {
+    "accuracy": 0.965,
+    "per_class": {
+      "covered": {
+        "support": 60,
+        "precision": 1.0,
+        "recall": 0.9,
+        "f1": 0.9473684210526315
+      },
+      "not_covered": {
+        "support": 20,
+        "precision": 1.0,
+        "recall": 0.95,
+        "f1": 0.9743589743589743
+      },
+      "human_review": {
+        "support": 120,
+        "precision": 0.9448818897637795,
+        "recall": 1.0,
+        "f1": 0.97165991902834
+      }
+    },
+    "macro_f1": 0.9644624381466487,
+    "incorrect_automatic_approvals": 0,
+    "incorrect_automatic_denials": 0,
+    "automatic_decision_coverage": 0.365,
+    "automatic_decision_accuracy": 1.0,
+    "fraud_score_distribution": [
+      {
+        "score": 0.0,
+        "count": 73
+      },
+      {
+        "score": null,
+        "count": 109
+      },
+      {
+        "score": 0.35,
+        "count": 8
+      },
+      {
+        "score": 0.4,
+        "count": 9
+      },
+      {
+        "score": 0.25,
+        "count": 1
+      }
+    ],
+    "human_review_rate": 0.635,
+    "citation_validity_rate": 0.95,
+    "report_checks_pass_rate": 0.915,
+    "unsupported_approvals": 0,
+    "unsupported_denials": 0
+  },
+  "confusion": [
+    {
+      "expected": "covered",
+      "actual": "covered",
+      "count": 54
+    },
+    {
+      "expected": "covered",
+      "actual": "human_review",
+      "count": 6
+    },
+    {
+      "expected": "human_review",
+      "actual": "human_review",
+      "count": 120
+    },
+    {
+      "expected": "not_covered",
+      "actual": "human_review",
+      "count": 1
+    },
+    {
+      "expected": "not_covered",
+      "actual": "not_covered",
+      "count": 19
+    }
+  ],
+  "extraction_and_decision_seconds": {
+    "samples": 200,
+    "mean": 0.3737308975000633,
+    "median": 0.25554509996436536,
+    "p95": 0.6250086999498308
+  },
+  "pipeline_total_seconds": 81.39957890007645,
+  "compute_estimate": {
+    "hourly_eur": 0.1,
+    "claim_eur": 1.1305497069455062e-05
+  },
+  "stage_counts": {
+    "form:completed": 190,
+    "document:completed": 150,
+    "image:unavailable": 180,
+    "document:unavailable": 30,
+    "document:partial": 10,
+    "image:failed": 10
+  },
+  "unvalidated_claims": {
+    "invalid_input": 10
+  },
+  "semantic_support": "Expected outcome and payment controls only. Independent source-level annotation unavailable.",
+  "memory_peak_bytes": 109154304,
+  "fraud_benchmark": null,
+  "rows": [
+    {
+      "claim_id": "holdout-001",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 97000,
+        "eligible_repair_cents": 97000,
+        "deductible_cents": 7500,
+        "estimated_net_after_deductible_cents": 89500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-002",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 97000,
+        "eligible_repair_cents": 97000,
+        "deductible_cents": 7500,
+        "estimated_net_after_deductible_cents": 89500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-003",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 97000,
+        "eligible_repair_cents": 97000,
+        "deductible_cents": 7500,
+        "estimated_net_after_deductible_cents": 89500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-004",
+      "outcome": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1"
+      ],
+      "review_reasons": [],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "not_covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-005",
+      "outcome": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-2"
+      ],
+      "review_reasons": [],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "not_covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-006",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-007",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-008",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-009",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 97000,
+        "eligible_repair_cents": 72800,
+        "deductible_cents": 7500,
+        "estimated_net_after_deductible_cents": 65300
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-010",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-011",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-012",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "elevated",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.35,
+      "fraud_signals": [
+        {
+          "code": "amount_discrepancy",
+          "weight": 0.35,
+          "contribution": 0.35,
+          "evidence_ids": [
+            "ev-85cd28607c96f9d36a54c8f670e8f76c76c485ea0804100633a1bbf67c1bcc61",
+            "ev-3756ae6ae89647a28926af4c9c84f33261b665ecec343cd9ff9b85ab26b50f96"
+          ]
+        }
+      ],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-013",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "elevated",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-4"
+      ],
+      "review_reasons": [
+        "contradictory_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.4,
+      "fraud_signals": [
+        {
+          "code": "estimate_precedes_incident",
+          "weight": 0.4,
+          "contribution": 0.4,
+          "evidence_ids": [
+            "ev-02b3749d646ec3d86fb2afa0c00d3a1c42a274ef50451aae3ad64a86c2e4f99f",
+            "ev-ba9263bde5059c2b4865b8106e1d6a473233eefe23d1e5e25c0974bd91c4ff2e"
+          ]
+        }
+      ],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-014",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-015",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-016",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 97000,
+        "eligible_repair_cents": 97000,
+        "deductible_cents": 7500,
+        "estimated_net_after_deductible_cents": 89500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-017",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 97000,
+        "eligible_repair_cents": 97000,
+        "deductible_cents": 7500,
+        "estimated_net_after_deductible_cents": 89500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-018",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [],
+      "review_reasons": [
+        "contract_applicability_unresolved"
+      ],
+      "amounts": null,
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-019",
+      "outcome": "human_review",
+      "expected": "human_review",
+      "route": "human_review",
+      "citation_valid": false,
+      "report_checks_passed": false
+    },
+    {
+      "claim_id": "holdout-020",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-021",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 168000,
+        "eligible_repair_cents": 168000,
+        "deductible_cents": 15000,
+        "estimated_net_after_deductible_cents": 153000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-022",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 168000,
+        "eligible_repair_cents": 168000,
+        "deductible_cents": 15000,
+        "estimated_net_after_deductible_cents": 153000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-023",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 168000,
+        "eligible_repair_cents": 168000,
+        "deductible_cents": 15000,
+        "estimated_net_after_deductible_cents": 153000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-024",
+      "outcome": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1"
+      ],
+      "review_reasons": [],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "not_covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-025",
+      "outcome": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-2"
+      ],
+      "review_reasons": [],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "not_covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-026",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-027",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-028",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-029",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 168000,
+        "eligible_repair_cents": 126000,
+        "deductible_cents": 15000,
+        "estimated_net_after_deductible_cents": 111000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-030",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-031",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-032",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "elevated",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.35,
+      "fraud_signals": [
+        {
+          "code": "amount_discrepancy",
+          "weight": 0.35,
+          "contribution": 0.35,
+          "evidence_ids": [
+            "ev-52982e3a34ebb05d3d2c2c4865107312e65a7966fa16b5e08f8ca08b843fcdbd",
+            "ev-ee67a5c118a51e7652ead74d8d11debd9aede907fd8af40fc6817cc6f9f1ce50"
+          ]
+        }
+      ],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-033",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "elevated",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-4"
+      ],
+      "review_reasons": [
+        "contradictory_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.4,
+      "fraud_signals": [
+        {
+          "code": "estimate_precedes_incident",
+          "weight": 0.4,
+          "contribution": 0.4,
+          "evidence_ids": [
+            "ev-302e96f9828929a75cab5c52334c59a941fe02de9909930e702611e678704505",
+            "ev-81418de69308c84911f898c2defdfe6034bbfd94e7d357af8d630db385da872a"
+          ]
+        }
+      ],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-034",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-035",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-036",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 168000,
+        "eligible_repair_cents": 168000,
+        "deductible_cents": 15000,
+        "estimated_net_after_deductible_cents": 153000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-037",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 168000,
+        "eligible_repair_cents": 168000,
+        "deductible_cents": 15000,
+        "estimated_net_after_deductible_cents": 153000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-038",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [],
+      "review_reasons": [
+        "contract_applicability_unresolved"
+      ],
+      "amounts": null,
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-039",
+      "outcome": "human_review",
+      "expected": "human_review",
+      "route": "human_review",
+      "citation_valid": false,
+      "report_checks_passed": false
+    },
+    {
+      "claim_id": "holdout-040",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-041",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 42000,
+        "eligible_repair_cents": 42000,
+        "deductible_cents": 25000,
+        "estimated_net_after_deductible_cents": 17000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-042",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 42000,
+        "eligible_repair_cents": 42000,
+        "deductible_cents": 25000,
+        "estimated_net_after_deductible_cents": 17000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-043",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 42000,
+        "eligible_repair_cents": 42000,
+        "deductible_cents": 25000,
+        "estimated_net_after_deductible_cents": 17000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-044",
+      "outcome": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1"
+      ],
+      "review_reasons": [],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "not_covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-045",
+      "outcome": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-2"
+      ],
+      "review_reasons": [],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "not_covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-046",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-047",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-048",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-049",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 42000,
+        "eligible_repair_cents": 31500,
+        "deductible_cents": 25000,
+        "estimated_net_after_deductible_cents": 6500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-050",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-051",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-052",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-053",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "elevated",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-4"
+      ],
+      "review_reasons": [
+        "contradictory_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.4,
+      "fraud_signals": [
+        {
+          "code": "estimate_precedes_incident",
+          "weight": 0.4,
+          "contribution": 0.4,
+          "evidence_ids": [
+            "ev-16e809c825e078fec9c63c31a7d253a7b25ac9f82dee751140e3404bfcd210c0",
+            "ev-d62f8fb5eaaa19cf288831f85513165f2f18dae220aaad8dd075bf7c85a5725b"
+          ]
+        }
+      ],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-054",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-055",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-056",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 42000,
+        "eligible_repair_cents": 42000,
+        "deductible_cents": 25000,
+        "estimated_net_after_deductible_cents": 17000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-057",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 42000,
+        "eligible_repair_cents": 42000,
+        "deductible_cents": 25000,
+        "estimated_net_after_deductible_cents": 17000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-058",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [],
+      "review_reasons": [
+        "contract_applicability_unresolved"
+      ],
+      "amounts": null,
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-059",
+      "outcome": "human_review",
+      "expected": "human_review",
+      "route": "human_review",
+      "citation_valid": false,
+      "report_checks_passed": false
+    },
+    {
+      "claim_id": "holdout-060",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-061",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": false
+    },
+    {
+      "claim_id": "holdout-062",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": false
+    },
+    {
+      "claim_id": "holdout-063",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": false
+    },
+    {
+      "claim_id": "holdout-064",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "not_covered",
+      "report_checks_passed": false
+    },
+    {
+      "claim_id": "holdout-065",
+      "outcome": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-2"
+      ],
+      "review_reasons": [],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "not_covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-066",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-067",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-068",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-069",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": false
+    },
+    {
+      "claim_id": "holdout-070",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-071",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-072",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-073",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-074",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-075",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-076",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": false
+    },
+    {
+      "claim_id": "holdout-077",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": false
+    },
+    {
+      "claim_id": "holdout-078",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-3"
+      ],
+      "review_reasons": [
+        "contract_applicability_unresolved",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-079",
+      "outcome": "human_review",
+      "expected": "human_review",
+      "route": "human_review",
+      "citation_valid": false,
+      "report_checks_passed": false
+    },
+    {
+      "claim_id": "holdout-080",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-3",
+        "D-4"
+      ],
+      "review_reasons": [
+        "contract_applicability_unresolved",
+        "contradictory_evidence",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": 0.25,
+      "fraud_signals": [
+        {
+          "code": "event_narrative_conflict",
+          "weight": 0.25,
+          "contribution": 0.25,
+          "evidence_ids": [
+            "ev-f648e21e4717febf6803d395e4af0163210dfc28e4e1d0a7ff433a7c32546d26",
+            "ev-770292f8c2be2791ec1af1a106e263318f5839663c7448967b7afd02c04c8d8d"
+          ]
+        }
+      ],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-081",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 81000,
+        "eligible_repair_cents": 81000,
+        "deductible_cents": 50000,
+        "estimated_net_after_deductible_cents": 31000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-082",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 81000,
+        "eligible_repair_cents": 81000,
+        "deductible_cents": 50000,
+        "estimated_net_after_deductible_cents": 31000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-083",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 81000,
+        "eligible_repair_cents": 81000,
+        "deductible_cents": 50000,
+        "estimated_net_after_deductible_cents": 31000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-084",
+      "outcome": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1"
+      ],
+      "review_reasons": [],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "not_covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-085",
+      "outcome": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-2"
+      ],
+      "review_reasons": [],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "not_covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-086",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-087",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-088",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-089",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 81000,
+        "eligible_repair_cents": 60800,
+        "deductible_cents": 50000,
+        "estimated_net_after_deductible_cents": 10800
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-090",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-091",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-092",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "elevated",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.35,
+      "fraud_signals": [
+        {
+          "code": "amount_discrepancy",
+          "weight": 0.35,
+          "contribution": 0.35,
+          "evidence_ids": [
+            "ev-58f80e7fc5ce56bbe9c3e7ccb7fdd98b0542245bb59dc7ebb015a86cd6c03066",
+            "ev-0a3fb654fadfb24c6cc4b9fd308537bc1a85ae34e0a5b7b6f45d24e132ee1ffa"
+          ]
+        }
+      ],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-093",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "elevated",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-4"
+      ],
+      "review_reasons": [
+        "contradictory_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.4,
+      "fraud_signals": [
+        {
+          "code": "estimate_precedes_incident",
+          "weight": 0.4,
+          "contribution": 0.4,
+          "evidence_ids": [
+            "ev-443b8a8833629d2432bf12d71a05f056e9a4e92257a8700eb31d021f3f7c841c",
+            "ev-628a0d8c1979b60dead6c65bfa3ece1dda0c7dec4310dd27ee3565b5e0cee467"
+          ]
+        }
+      ],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-094",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-095",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-096",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 81000,
+        "eligible_repair_cents": 81000,
+        "deductible_cents": 50000,
+        "estimated_net_after_deductible_cents": 31000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-097",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 81000,
+        "eligible_repair_cents": 81000,
+        "deductible_cents": 50000,
+        "estimated_net_after_deductible_cents": 31000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-098",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [],
+      "review_reasons": [
+        "contract_applicability_unresolved"
+      ],
+      "amounts": null,
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-099",
+      "outcome": "human_review",
+      "expected": "human_review",
+      "route": "human_review",
+      "citation_valid": false,
+      "report_checks_passed": false
+    },
+    {
+      "claim_id": "holdout-100",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-101",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 119000,
+        "eligible_repair_cents": 119000,
+        "deductible_cents": 7500,
+        "estimated_net_after_deductible_cents": 111500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-102",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 119000,
+        "eligible_repair_cents": 119000,
+        "deductible_cents": 7500,
+        "estimated_net_after_deductible_cents": 111500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-103",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 119000,
+        "eligible_repair_cents": 119000,
+        "deductible_cents": 7500,
+        "estimated_net_after_deductible_cents": 111500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-104",
+      "outcome": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1"
+      ],
+      "review_reasons": [],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "not_covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-105",
+      "outcome": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-2"
+      ],
+      "review_reasons": [],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "not_covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-106",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-107",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-108",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-109",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 119000,
+        "eligible_repair_cents": 89300,
+        "deductible_cents": 7500,
+        "estimated_net_after_deductible_cents": 81800
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-110",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-111",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-112",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "elevated",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.35,
+      "fraud_signals": [
+        {
+          "code": "amount_discrepancy",
+          "weight": 0.35,
+          "contribution": 0.35,
+          "evidence_ids": [
+            "ev-c92ad98dafa91db5f704d097879f0ab57b918c08d52e38f788c45b1b4b8b0aae",
+            "ev-145edf443b48a6e08750067847096f58d9437bdccae1922ce5715b95ce32cde8"
+          ]
+        }
+      ],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-113",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "elevated",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-4"
+      ],
+      "review_reasons": [
+        "contradictory_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.4,
+      "fraud_signals": [
+        {
+          "code": "estimate_precedes_incident",
+          "weight": 0.4,
+          "contribution": 0.4,
+          "evidence_ids": [
+            "ev-24d36c41706cef45ac4e9ffc62ec0546a47b22d6139b8e4599a32f0763c43eac",
+            "ev-24de977df9a3961fdf0adcd774b392b96c30a43726ede21d660d1062ba263a96"
+          ]
+        }
+      ],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-114",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-115",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-116",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 119000,
+        "eligible_repair_cents": 119000,
+        "deductible_cents": 7500,
+        "estimated_net_after_deductible_cents": 111500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-117",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 119000,
+        "eligible_repair_cents": 119000,
+        "deductible_cents": 7500,
+        "estimated_net_after_deductible_cents": 111500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-118",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [],
+      "review_reasons": [
+        "contract_applicability_unresolved"
+      ],
+      "amounts": null,
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-119",
+      "outcome": "human_review",
+      "expected": "human_review",
+      "route": "human_review",
+      "citation_valid": false,
+      "report_checks_passed": false
+    },
+    {
+      "claim_id": "holdout-120",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-121",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 66000,
+        "eligible_repair_cents": 66000,
+        "deductible_cents": 15000,
+        "estimated_net_after_deductible_cents": 51000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-122",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 66000,
+        "eligible_repair_cents": 66000,
+        "deductible_cents": 15000,
+        "estimated_net_after_deductible_cents": 51000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-123",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 66000,
+        "eligible_repair_cents": 66000,
+        "deductible_cents": 15000,
+        "estimated_net_after_deductible_cents": 51000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-124",
+      "outcome": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1"
+      ],
+      "review_reasons": [],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "not_covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-125",
+      "outcome": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-2"
+      ],
+      "review_reasons": [],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "not_covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-126",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-127",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-128",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-129",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 66000,
+        "eligible_repair_cents": 49500,
+        "deductible_cents": 15000,
+        "estimated_net_after_deductible_cents": 34500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-130",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-131",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-132",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "elevated",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.35,
+      "fraud_signals": [
+        {
+          "code": "amount_discrepancy",
+          "weight": 0.35,
+          "contribution": 0.35,
+          "evidence_ids": [
+            "ev-e16aca56a44ddfacb5fd63fab84e9b5ea5c326500e8ee783d913715a98cd981a",
+            "ev-c6c0e47e1211109e4d1035bcd761c48fe6f8e390bd4bfa183d329d01f75cb531"
+          ]
+        }
+      ],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-133",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "elevated",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-4"
+      ],
+      "review_reasons": [
+        "contradictory_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.4,
+      "fraud_signals": [
+        {
+          "code": "estimate_precedes_incident",
+          "weight": 0.4,
+          "contribution": 0.4,
+          "evidence_ids": [
+            "ev-a26676ce0ede324b984726bd7df7bd884377185991b400f195c189883f5f6afa",
+            "ev-223440708ba27b5b9b4f734ea2cf8f7d78a01f22353ba0fe15b8a1fecac715fb"
+          ]
+        }
+      ],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-134",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-135",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-136",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 66000,
+        "eligible_repair_cents": 66000,
+        "deductible_cents": 15000,
+        "estimated_net_after_deductible_cents": 51000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-137",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 66000,
+        "eligible_repair_cents": 66000,
+        "deductible_cents": 15000,
+        "estimated_net_after_deductible_cents": 51000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-138",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [],
+      "review_reasons": [
+        "contract_applicability_unresolved"
+      ],
+      "amounts": null,
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-139",
+      "outcome": "human_review",
+      "expected": "human_review",
+      "route": "human_review",
+      "citation_valid": false,
+      "report_checks_passed": false
+    },
+    {
+      "claim_id": "holdout-140",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-141",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 214000,
+        "eligible_repair_cents": 214000,
+        "deductible_cents": 25000,
+        "estimated_net_after_deductible_cents": 189000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-142",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 214000,
+        "eligible_repair_cents": 214000,
+        "deductible_cents": 25000,
+        "estimated_net_after_deductible_cents": 189000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-143",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 214000,
+        "eligible_repair_cents": 214000,
+        "deductible_cents": 25000,
+        "estimated_net_after_deductible_cents": 189000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-144",
+      "outcome": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1"
+      ],
+      "review_reasons": [],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "not_covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-145",
+      "outcome": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-2"
+      ],
+      "review_reasons": [],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "not_covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-146",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-147",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-148",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-149",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 214000,
+        "eligible_repair_cents": 160500,
+        "deductible_cents": 25000,
+        "estimated_net_after_deductible_cents": 135500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-150",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-151",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-152",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "elevated",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.35,
+      "fraud_signals": [
+        {
+          "code": "amount_discrepancy",
+          "weight": 0.35,
+          "contribution": 0.35,
+          "evidence_ids": [
+            "ev-f7cc40ae62c73ce4670f7265f5b20c6e3e36979eed00e4bc766dba596894ca74",
+            "ev-8afc43fb70dab9c2c45e3f8d7a82e19e9fcb6ab07e165bab3904236c59cc4220"
+          ]
+        }
+      ],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-153",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "elevated",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-4"
+      ],
+      "review_reasons": [
+        "contradictory_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.4,
+      "fraud_signals": [
+        {
+          "code": "estimate_precedes_incident",
+          "weight": 0.4,
+          "contribution": 0.4,
+          "evidence_ids": [
+            "ev-4feb59fed591f841349e3a5371f687e1cbd09997fb69c30b7542337948067b5d",
+            "ev-9dd2e373afd7b7f550428b41751bfc410560ffe00b34d030f83709e2f395b3c3"
+          ]
+        }
+      ],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-154",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-155",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-156",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 214000,
+        "eligible_repair_cents": 214000,
+        "deductible_cents": 25000,
+        "estimated_net_after_deductible_cents": 189000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-157",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 214000,
+        "eligible_repair_cents": 214000,
+        "deductible_cents": 25000,
+        "estimated_net_after_deductible_cents": 189000
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-158",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [],
+      "review_reasons": [
+        "contract_applicability_unresolved"
+      ],
+      "amounts": null,
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-159",
+      "outcome": "human_review",
+      "expected": "human_review",
+      "route": "human_review",
+      "citation_valid": false,
+      "report_checks_passed": false
+    },
+    {
+      "claim_id": "holdout-160",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-161",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 187500,
+        "eligible_repair_cents": 187500,
+        "deductible_cents": 35000,
+        "estimated_net_after_deductible_cents": 152500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-162",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 187500,
+        "eligible_repair_cents": 187500,
+        "deductible_cents": 35000,
+        "estimated_net_after_deductible_cents": 152500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-163",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 187500,
+        "eligible_repair_cents": 187500,
+        "deductible_cents": 35000,
+        "estimated_net_after_deductible_cents": 152500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-164",
+      "outcome": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1"
+      ],
+      "review_reasons": [],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "not_covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-165",
+      "outcome": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-2"
+      ],
+      "review_reasons": [],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "not_covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-166",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-167",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-168",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-169",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 187500,
+        "eligible_repair_cents": 140700,
+        "deductible_cents": 35000,
+        "estimated_net_after_deductible_cents": 105700
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-170",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-171",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-172",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "elevated",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.35,
+      "fraud_signals": [
+        {
+          "code": "amount_discrepancy",
+          "weight": 0.35,
+          "contribution": 0.35,
+          "evidence_ids": [
+            "ev-9fd30a728b39807c4c88f1d06d62930b5cdebf5ab6382f7e68882f72c71ac30b",
+            "ev-539c823f6f35774bda27ef81c8f0351ddb02d7c6a52e377e7e9afc71b5865acc"
+          ]
+        }
+      ],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-173",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "elevated",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-4"
+      ],
+      "review_reasons": [
+        "contradictory_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.4,
+      "fraud_signals": [
+        {
+          "code": "estimate_precedes_incident",
+          "weight": 0.4,
+          "contribution": 0.4,
+          "evidence_ids": [
+            "ev-beaad8eb0ad575ab201d0484a0a939d6aa0607329d8271a8af9cef51acab290b",
+            "ev-3322125d0cd1d8cd822340fd318c67d74af1ffe7a9bad9c3b47061c2497527e1"
+          ]
+        }
+      ],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-174",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-175",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-176",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 187500,
+        "eligible_repair_cents": 187500,
+        "deductible_cents": 35000,
+        "estimated_net_after_deductible_cents": 152500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-177",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 187500,
+        "eligible_repair_cents": 187500,
+        "deductible_cents": 35000,
+        "estimated_net_after_deductible_cents": 152500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-178",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [],
+      "review_reasons": [
+        "contract_applicability_unresolved"
+      ],
+      "amounts": null,
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-179",
+      "outcome": "human_review",
+      "expected": "human_review",
+      "route": "human_review",
+      "citation_valid": false,
+      "report_checks_passed": false
+    },
+    {
+      "claim_id": "holdout-180",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-181",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 104500,
+        "eligible_repair_cents": 104500,
+        "deductible_cents": 50000,
+        "estimated_net_after_deductible_cents": 54500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-182",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 104500,
+        "eligible_repair_cents": 104500,
+        "deductible_cents": 50000,
+        "estimated_net_after_deductible_cents": 54500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-183",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 104500,
+        "eligible_repair_cents": 104500,
+        "deductible_cents": 50000,
+        "estimated_net_after_deductible_cents": 54500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-184",
+      "outcome": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1"
+      ],
+      "review_reasons": [],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "not_covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-185",
+      "outcome": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-2"
+      ],
+      "review_reasons": [],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "not_covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-186",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-187",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-188",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-189",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 104500,
+        "eligible_repair_cents": 78400,
+        "deductible_cents": 50000,
+        "estimated_net_after_deductible_cents": 28400
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-190",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-191",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-192",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "elevated",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.35,
+      "fraud_signals": [
+        {
+          "code": "amount_discrepancy",
+          "weight": 0.35,
+          "contribution": 0.35,
+          "evidence_ids": [
+            "ev-d96f54d949494543cf742ee0761b468789f3dfdbe4cb91c806ccdcdbc4788bba",
+            "ev-340fd682371ca5c2d910ea80ca9199d3573314abb68d3ebef7acebdde85d1e19"
+          ]
+        }
+      ],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-193",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "elevated",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-4"
+      ],
+      "review_reasons": [
+        "contradictory_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.4,
+      "fraud_signals": [
+        {
+          "code": "estimate_precedes_incident",
+          "weight": 0.4,
+          "contribution": 0.4,
+          "evidence_ids": [
+            "ev-1a5e5e2fd9510df2479d1e4e4ed83a249c44501898a5c9023be99fa8d30a36ac",
+            "ev-441e0e06cd2407833a1d113f90d64c9d759db0e7162399537951de37363d05e5"
+          ]
+        }
+      ],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-194",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-195",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "incomplete_evidence"
+      ],
+      "amounts": null,
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-196",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 104500,
+        "eligible_repair_cents": 104500,
+        "deductible_cents": 50000,
+        "estimated_net_after_deductible_cents": 54500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-197",
+      "outcome": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-5",
+        "D-3"
+      ],
+      "review_reasons": [],
+      "amounts": {
+        "currency": "EUR",
+        "documented_repair_cents": 104500,
+        "eligible_repair_cents": 104500,
+        "deductible_cents": 50000,
+        "estimated_net_after_deductible_cents": 54500
+      },
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "covered",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-198",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "citation_valid": true,
+      "clauses_used": [],
+      "review_reasons": [
+        "contract_applicability_unresolved"
+      ],
+      "amounts": null,
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    },
+    {
+      "claim_id": "holdout-199",
+      "outcome": "human_review",
+      "expected": "human_review",
+      "route": "human_review",
+      "citation_valid": false,
+      "report_checks_passed": false
+    },
+    {
+      "claim_id": "holdout-200",
+      "outcome": "human_review",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "citation_valid": true,
+      "clauses_used": [
+        "D-1",
+        "D-3"
+      ],
+      "review_reasons": [
+        "event_support_unverified",
+        "incomplete_evidence",
+        "fraud_assessment_incomplete"
+      ],
+      "amounts": null,
+      "fraud_score": null,
+      "fraud_signals": [],
+      "expected": "human_review",
+      "report_checks_passed": true
+    }
+  ],
+  "memory_scope": "Sampled sum of parent and child RSS every 50 ms, including shared pages."
+}

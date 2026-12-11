@@ -65,10 +65,15 @@ def open_regular_file(root: Path, path: Path):
         if os.name == "nt" and path.is_dir():
             raise UnsafeFileError("Expected a regular file.") from error
         raise
-    with os.fdopen(descriptor, "rb") as file:
-        metadata = os.fstat(file.fileno())
+    try:
+        metadata = os.fstat(descriptor)
         if not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1:
             raise UnsafeFileError("Expected a regular file with one filesystem link.")
-        if os.name == "nt" and windows_handle_path(file.fileno()) != path:
+        if os.name == "nt" and windows_handle_path(descriptor) != path:
             raise UnsafeFileError("The opened file location differs from the authorized path.")
+        file = os.fdopen(descriptor, "rb")
+    except BaseException:
+        os.close(descriptor)
+        raise
+    with file:
         yield file, metadata

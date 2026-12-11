@@ -16,120 +16,120 @@
       "expected": "affirmed",
       "rule": "affirmed",
       "e5": "affirmed",
-      "rule_ms": 1.684,
-      "e5_ms": 33.537
+      "rule_ms": 0.776,
+      "e5_ms": 92.914
     },
     {
       "language": "en",
       "expected": "denied",
       "rule": "denied",
       "e5": "denied",
-      "rule_ms": 0.693,
-      "e5_ms": 6.211
+      "rule_ms": 2.227,
+      "e5_ms": 16.339
     },
     {
       "language": "en",
       "expected": "uncertain",
       "rule": "uncertain",
       "e5": "contradictory",
-      "rule_ms": 0.101,
-      "e5_ms": 5.192
+      "rule_ms": 0.401,
+      "e5_ms": 14.413
     },
     {
       "language": "en",
       "expected": "contradictory",
       "rule": "contradictory",
       "e5": "uncertain",
-      "rule_ms": 0.217,
-      "e5_ms": 6.502
+      "rule_ms": 0.994,
+      "e5_ms": 18.495
     },
     {
       "language": "en",
       "expected": "pre_existing",
       "rule": "pre_existing",
       "e5": "contradictory",
-      "rule_ms": 0.122,
-      "e5_ms": 5.428
+      "rule_ms": 0.463,
+      "e5_ms": 14.561
     },
     {
       "language": "fr",
       "expected": "affirmed",
       "rule": "affirmed",
       "e5": "contradictory",
-      "rule_ms": 0.232,
-      "e5_ms": 6.03
+      "rule_ms": 0.76,
+      "e5_ms": 14.304
     },
     {
       "language": "fr",
       "expected": "denied",
       "rule": "denied",
       "e5": "contradictory",
-      "rule_ms": 0.166,
-      "e5_ms": 6.477
+      "rule_ms": 0.495,
+      "e5_ms": 15.459
     },
     {
       "language": "fr",
       "expected": "uncertain",
       "rule": "uncertain",
       "e5": "contradictory",
-      "rule_ms": 0.097,
-      "e5_ms": 5.664
+      "rule_ms": 0.53,
+      "e5_ms": 17.777
     },
     {
       "language": "fr",
       "expected": "contradictory",
       "rule": "contradictory",
       "e5": "contradictory",
-      "rule_ms": 0.244,
-      "e5_ms": 6.509
+      "rule_ms": 8.772,
+      "e5_ms": 19.098
     },
     {
       "language": "fr",
       "expected": "pre_existing",
       "rule": "pre_existing",
       "e5": "pre_existing",
-      "rule_ms": 0.104,
-      "e5_ms": 6.562
+      "rule_ms": 0.274,
+      "e5_ms": 15.597
     },
     {
       "language": "ar",
       "expected": "affirmed",
       "rule": "uncertain",
       "e5": "contradictory",
-      "rule_ms": 0.069,
-      "e5_ms": 4.707
+      "rule_ms": 0.193,
+      "e5_ms": 16.315
     },
     {
       "language": "ar",
       "expected": "denied",
       "rule": "uncertain",
       "e5": "uncertain",
-      "rule_ms": 0.037,
-      "e5_ms": 5.732
+      "rule_ms": 0.087,
+      "e5_ms": 18.05
     },
     {
       "language": "ar",
       "expected": "uncertain",
       "rule": "uncertain",
       "e5": "contradictory",
-      "rule_ms": 0.084,
-      "e5_ms": 8.012
+      "rule_ms": 0.15,
+      "e5_ms": 19.804
     },
     {
       "language": "ar",
       "expected": "contradictory",
       "rule": "uncertain",
       "e5": "contradictory",
-      "rule_ms": 0.061,
-      "e5_ms": 6.354
+      "rule_ms": 0.112,
+      "e5_ms": 15.351
     },
     {
       "language": "ar",
       "expected": "pre_existing",
       "rule": "uncertain",
       "e5": "pre_existing",
-      "rule_ms": 0.059,
-      "e5_ms": 7.433
+      "rule_ms": 0.136,
+      "e5_ms": 12.102
     }
   ]
 }

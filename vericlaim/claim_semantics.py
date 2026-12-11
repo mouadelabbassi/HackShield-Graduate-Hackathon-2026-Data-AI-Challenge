@@ -1,6 +1,7 @@
 import re
 import unicodedata
 from dataclasses import dataclass
+from datetime import date
 
 
 def normalized(text: str) -> str:
@@ -75,18 +76,84 @@ def scope_observations(text: str, *, incident: bool = False, evidence_id: str | 
     return tuple(rows)
 
 
-COLLISION = r"(?:collision|choc|impact|accrochage|accident|heurt|اصطدام|حادث|تصادم)"
-CONTACT = (r"(?:\b(?:hit|struck|rolled into|crashed into|heurt[eé]|percute[eé]?|heurte[eé]?)\b|"
-           r"\b(?:اصطدم|صدم|ارتطم)\w*\b)")
-MECHANICAL_EVENT = re.compile(r"\b(?:panne (?:mecanique|du moteur)|(?:engine|mechanical) (?:failure|failed|breakdown)|"
-                              r"moteur (?:est tombe en panne|a lache)|عطل (?:ميكانيكي|المحرك))\b")
+COLLISION = r"(?:collision|choc|impact|accrochage|accident|heurt)"
+CONTACT = r"(?:hit|struck|rolled into|crashed into|collided with|a heurte|a percute)"
+DAMAGE_VERB = r"(?:damaged|dented|affected|cracked|scratched|bent|abime|endommage|enfonce|raye)"
+ARTICLE = r"(?:(?:the|a|an|my|our|this|le|la|les|l|un|une|des|mon|ma|notre|ce|cette) )?"
+ZONE = r"(?:front|rear|left|right|avant|arriere|gauche|droite)"
+PART = r"(?:" + "|".join(PARTS) + r")"
+PANEL = rf"{ARTICLE}(?:(?:passenger|driver s) )?(?:{ZONE} ){{0,2}}{PART}(?: {ZONE}){{0,2}}"
+PANELS = rf"{PANEL}(?: (?:and|et) {PANEL}){{0,5}}"
+OBJECT = (rf"(?:{PANELS}|{ARTICLE}(?:(?:concrete|metal|delivery|shopping|de livraison) )?"
+          r"(?:barrier|bollard|post|pole|gate|wall|van|car|truck|trailer|cart|trolley|bicycle|"
+          r"vehicle|cyclist|driver|voiture|vehicule|borne|poteau|mur|portail|chariot|camionnette|camion|velo|"
+          r"cycliste|conducteur|conductrice))")
+SUBJECT = rf"(?:i|we|it|je|nous|il|elle|{OBJECT})"
+EVENT = rf"{ARTICLE}(?:(?:{ZONE}|lateral|side) )?{COLLISION}(?: (?:lateral[e]?|{ZONE})){{0,2}}"
+LOCATION = rf"(?:(?:on|to|at|against|sur|contre|a) (?:{PANELS}|{ARTICLE}(?:{ZONE} side|cote {ZONE}))|a {ZONE})"
+CIRCUMSTANCE = (r"(?:while (?:parking|reversing|driving)|at low speed|during the swerve|"
+                r"a faible vitesse|pendant le stationnement|lors d une manoeuvre de stationnement|"
+                r"en (?:stationnant|reculant))")
+OCCURRENCE = r"(?:occurred|happened|took place|a eu lieu|est survenu[e]?|s est produit[e]?)"
+MECHANICAL_EVENT = re.compile(
+    rf"{ARTICLE}(?:(?:panne (?:mecanique|du moteur))(?: est survenue)?|(?:engine|mechanical) "
+    r"(?:failure|failed|breakdown)|moteur (?:est tombe en panne|a lache))"
+)
+DEPENDENT_MECHANICAL_EVENT = re.compile(
+    rf"(.+?) (?:after|following|apres) {EVENT}"
+)
+NOMINAL_EVENT = re.compile(
+    rf"(?:(?:there was|il y a eu) {EVENT}(?: {LOCATION})?(?: {CIRCUMSTANCE})?|"
+    rf"{EVENT}(?: {LOCATION})?(?: {OCCURRENCE})?(?: {CIRCUMSTANCE})?)"
+)
+ACTIVE_CONTACT = re.compile(rf"(?:{SUBJECT} )?{CONTACT} (?P<target>{OBJECT})(?: {CIRCUMSTANCE})?")
+PASSIVE_CONTACT = re.compile(rf"(?P<target>{OBJECT}) (?:was struck|a ete heurte[e]?)(?: {CIRCUMSTANCE})?")
+ACTIVE_DAMAGE = re.compile(rf"{EVENT} (?:directly |a )?{DAMAGE_VERB} (?P<target>{PANELS})")
+PASSIVE_DAMAGE = re.compile(
+    rf"(?P<target>{PANELS}) (?:was|were|a ete|ont ete) {DAMAGE_VERB}(?:e|s|es)? "
+    rf"(?:in|by|during|par|dans|lors de) {EVENT}"
+)
+DAMAGE_TYPE_PHRASES = {
+    "broken_light": r"broken (?:light|lamp)|feu casse|phare casse",
+    "missing_component": r"missing component|composant manquant|piece manquante",
+    "dent": r"dent|bosse",
+    "tear": r"tear|dechirure",
+    "hole": r"hole|trou",
+    "paint_scratch": r"paint scratch|rayure (?:de|sur la) peinture",
+    "broken_glass": r"broken glass|vitre brisee|verre brise",
+}
+CAUSED_DAMAGE = re.compile(
+    rf"{EVENT} (?:caused|a cause|a provoque) {ARTICLE}"
+    rf"(?P<appearance>{'|'.join(DAMAGE_TYPE_PHRASES.values())}) (?:on|to|sur|a) (?P<target>{PANELS})"
+)
+ISO_DATE = r"[0-9]{4}-[0-9]{2}-[0-9]{2}"
+EVENT_DATE_PREFIX = re.compile(rf"(?:on|le) ({ISO_DATE}) ")
+EVENT_DATE_SUFFIX = re.compile(rf" (?:on|le) ({ISO_DATE})$")
+HISTORICAL_EVENT = re.compile(
+    rf"\b(?:(?:previous|prior|past|earlier|old|ancien(?:ne)?|precedent[e]?) {COLLISION}|"
+    rf"{COLLISION} (?:precedent[e]?|anterieur[e]?|ancien(?:ne)?)|"
+    r"last (?:year|month|week)|(?:year|month|week)s? ago|l an dernier|"
+    r"(?:l annee|le mois|la semaine) dernier[e]?|il y a (?:\w+ ){1,3}(?:ans?|mois|semaines?))\b"
+)
+AVOIDED_EVENT = re.compile(
+    rf"\b(?:(?:avoid(?:ed|ing)?|avert(?:ed|ing)?|evit(?:er|e|ee))\b.{{0,55}}\b{COLLISION}|"
+    rf"{COLLISION}\b.{{0,65}}\b(?:was avoided|was averted|a ete evit(?:e|ee)))\b"
+)
+NEGATED_OCCURRENCE = (
+    rf"(?:no {COLLISION} (?:occurred|happened|took place)|"
+    rf"aucun[e]? {COLLISION} (?:n a eu lieu|ne s est produit[e]?|n est survenu[e]?)|"
+    rf"{ARTICLE}{COLLISION} (?:did not|didn t|never|n a pas|ne s est pas|n est pas) "
+    rf"(?:occur|happen|eu lieu|produit[e]?|survenu[e]?))"
+)
 EVENT_DENIED = re.compile(
-    rf"\b(?:(?:without|with no|no|sans|aucune?|pas (?:eu )?de|n y a pas eu de|wasn t|was not|not (?:an?|any))"
-    rf"(?: (?:any|an?|un|de|aucune?|insured))* {COLLISION}|"
-    rf"{COLLISION} (?:did not|didn t|never|n a pas|ne s est pas|n est pas) "
-    rf"(?:occur|happen|eu lieu|produit[e]?|survenu[e]?)|"
-    rf"{COLLISION} (?:was ruled out|was excluded|a ete exclu[e]?)|"
-    rf"(?:ruled out|exclut) (?:the |le |la )?{COLLISION})\b"
+    rf"(?:{NEGATED_OCCURRENCE}|(?:there was )?no {COLLISION}|"
+    rf"there (?:was not|wasn t) (?:a|any) {COLLISION}|"
+    rf"(?:il n y a pas eu de|il n y a eu aucun[e]?|aucun[e]?|pas de) {COLLISION})"
+)
+SCOPED_EVENT_DENIAL = re.compile(rf"{EVENT_DENIED.pattern} (?:{LOCATION}|at the scene|sur les lieux)")
+MECHANICAL_WITHOUT_COLLISION = re.compile(
+    rf"(?P<failure>{MECHANICAL_EVENT.pattern}) "
+    rf"(?:without(?: any| a)?|with no|sans(?: aucun[e]?| un[e]?)?) {COLLISION}"
 )
 HEDGE = re.compile(r"\b(?:unclear|unknown|incertain[e]?|inconnue|not sure|may|might|possibly|possible|alleged|"
                    r"suspected|apparently|could have|cannot (?:confirm|exclude)|whether|aurai[st]|auraient|"
@@ -103,17 +170,6 @@ DAMAGE_DENIED = re.compile(
     r"n a (?:endommage|abime|touche|affecte|cause) ni|"
     r"(?:did not|didn t|n a pas) (?:damage|affect|cause|endommager|subi[r]?|abimer))\b"
 )
-EVENT_CONTEXT = re.compile(
-    r"\b(?:occurred|happened|took place|survenu[e]?|eu lieu|damaged|dented|affected|cracked|scratched|"
-    r"endommage\w*|abime\w*|enfonce\w*|cause[d]?|while|during|parking|a faible vitesse)\b"
-)
-DIRECT_DAMAGE = re.compile(
-    rf"\b{COLLISION} (?:directly |a |was the cause of )?(?:damaged|dented|affected|cracked|scratched|"
-    rf"bent|caused|endommage\w*|abime\w*|enfonce\w*|cause\w*)\b|"
-    rf"\b(?:damaged|dented|cracked|endommage\w*|abime\w*) (?:in|by|during|par|dans|lors de) "
-    rf"(?:the |a |le |la |l |un |une )?{COLLISION}\b"
-)
-CONTACT_ZONE = re.compile(rf"\b{COLLISION} (?:on|to|at|against|sur|contre|a)\b")
 AMBIGUOUS_LINK = re.compile(r"\b(?:consistent with|might explain|possibly related|cannot tell|despite|unrelated|"
                             r"no link|not due to|could be|lien incertain|sans lien|independamment|compatible avec)\b")
 PRIOR = re.compile(r"\b(?:pre[ -]?existing|already (?:damaged|there)|prior damage|old damage|preexistants?|"
@@ -144,6 +200,47 @@ class Narrative:
     lateral: bool
     damage: tuple[Scope, ...]
     lateral_side: str | None = None
+    assertion: str = "unverified"
+    asserted_date: str | None = None
+    reported_damage_types: tuple[str, ...] = ()
+
+
+def event_date(clause: str) -> tuple[str, str | None]:
+    prefix = EVENT_DATE_PREFIX.match(clause)
+    suffix = EVENT_DATE_SUFFIX.search(clause)
+    if prefix and suffix:
+        return clause, None
+    mark = prefix or suffix
+    if mark:
+        try:
+            value = date.fromisoformat(mark[1]).isoformat()
+        except ValueError:
+            return clause, None
+        return (clause[mark.end():] if prefix else clause[:mark.start()]), value
+    return clause, None
+
+
+def collision_assertion(clause: str) -> tuple[str, str, str | None]:
+    for pattern in (CAUSED_DAMAGE, ACTIVE_DAMAGE, PASSIVE_DAMAGE, ACTIVE_CONTACT, PASSIVE_CONTACT):
+        match = pattern.fullmatch(clause)
+        if match:
+            appearance = match.groupdict().get("appearance")
+            kind = None
+            if appearance:
+                kind = next(key for key, phrase in DAMAGE_TYPE_PHRASES.items() if re.fullmatch(phrase, appearance))
+            elif pattern in (ACTIVE_DAMAGE, PASSIVE_DAMAGE) and re.search(r"\b(?:dented|enfonce[e]?s?)\b", clause):
+                kind = "dent"
+            target = match["target"]
+            if kind == "dent" and pattern in (ACTIVE_DAMAGE, PASSIVE_DAMAGE):
+                target += " dent"
+            return "direct", target, kind
+    if NOMINAL_EVENT.fullmatch(clause):
+        location = re.search(LOCATION, clause)
+        if location or re.search(OCCURRENCE + "|" + CIRCUMSTANCE, clause) or (
+            clause.startswith(("there was ", "il y a eu "))
+        ):
+            return "event_summary", location[0] if location else "", None
+    return "unverified", "", None
 
 
 def interpret_narrative(description: str, evidence_id: str | None = None) -> Narrative:
@@ -159,12 +256,26 @@ def interpret_narrative(description: str, evidence_id: str | None = None) -> Nar
     damage = []
     local_denials = []
     lateral_sides = set()
+    dates = set()
+    kinds = set()
+    assertions = set()
+    affirmation_count = 0
+    historical = False
+    near_miss = False
     separators = r"(?<=\?)|[.!;\n]|,\s*(?=no\b)|\b(?:but|however|although|mais|cependant)\b"
     for raw in re.split(separators + "|" + COORDINATED_ASSERTION, text):
         if not raw.strip() or re.fullmatch(r"\s*[a-z0-9]+(?:_+[a-z0-9]+)+\s*", raw):
             continue
-        clause = " ".join(re.findall(r"\w+", raw))
+        clause = " ".join(re.findall(ISO_DATE + r"|\w+", re.sub(r"\bpare[ -](chocs|brise)\b", r"pare\1", raw)))
         if not clause:
+            continue
+        if HISTORICAL_EVENT.search(clause):
+            historical = True
+            unresolved += 1
+            continue
+        if AVOIDED_EVENT.search(clause):
+            near_miss = True
+            unresolved += 1
             continue
         if (HEDGE.search(clause) or CONDITIONAL.search(clause) or AMBIGUOUS_LINK.search(clause)
                 or REPORTED_MENTION.search(clause) or COMPETING_EVENT.search(clause)
@@ -180,30 +291,40 @@ def interpret_narrative(description: str, evidence_id: str | None = None) -> Nar
         if DAMAGE_DENIED.search(clause):
             damage_denied = True
             continue
-        event_denial = EVENT_DENIED.search(clause)
-        remainder = clause[:event_denial.start()].strip() if event_denial else clause
-        if NEGATION.search(remainder) or (event_denial and (
-            re.search(CONTACT, clause[event_denial.end():])
-            or re.search(rf"\b{COLLISION}\b", clause[event_denial.end():])
-        )):
+        remainder, explicit_date = event_date(clause)
+        if SCOPED_EVENT_DENIAL.fullmatch(remainder):
+            denied = True
             unresolved += 1
             continue
-        mechanical_here = bool(MECHANICAL_EVENT.search(remainder))
-        if mechanical_here and event_denial and clause[event_denial.end():].strip():
+        combined = MECHANICAL_WITHOUT_COLLISION.fullmatch(remainder)
+        event_denial = bool(combined or EVENT_DENIED.fullmatch(remainder))
+        if combined:
+            remainder = combined["failure"]
+        elif event_denial:
+            remainder = ""
+        elif NEGATION.search(remainder):
             unresolved += 1
+            continue
+        dependent = DEPENDENT_MECHANICAL_EVENT.fullmatch(remainder)
+        if dependent and MECHANICAL_EVENT.fullmatch(dependent[1]):
+            affirmed = mechanical = True
+            unresolved += 1
+            continue
+        mechanical_here = bool(MECHANICAL_EVENT.fullmatch(remainder))
         mechanical |= mechanical_here
-        denied |= event_denial is not None
-        parts = scope_parts(remainder)
-        collision_here = bool(re.search(CONTACT, remainder) or (
-            re.search(rf"\b{COLLISION}\b", remainder)
-            and (parts or EVENT_CONTEXT.search(remainder) or LATERAL.search(remainder)
-                 or set(scope_words(remainder)) & (SIDES.keys() | POSITIONS.keys()))
-        ))
+        denied |= event_denial
+        assertion, target, kind = collision_assertion(remainder)
+        collision_here = assertion != "unverified"
+        if explicit_date and (collision_here or mechanical_here or event_denial):
+            dates.add(explicit_date)
         affirmed |= collision_here
         if collision_here:
             lateral_here = bool(LATERAL.search(remainder))
-            if re.search(CONTACT, remainder) or DIRECT_DAMAGE.search(remainder) or CONTACT_ZONE.search(remainder):
-                damage.extend(scope_observations(remainder, incident=True, evidence_id=evidence_id))
+            assertions.add(assertion)
+            affirmation_count += 1
+            damage.extend(scope_observations(target, incident=True, evidence_id=evidence_id))
+            if kind:
+                kinds.add(kind)
             if lateral_here:
                 lateral_sides.update(SIDES[word] for word in scope_words(remainder) if word in SIDES)
             lateral |= lateral_here
@@ -220,17 +341,21 @@ def interpret_narrative(description: str, evidence_id: str | None = None) -> Nar
             for item in damage
         ):
             damage_denied = True
-    if len(lateral_sides) > 1:
+    if len(lateral_sides) > 1 or len(dates) > 1 or affirmation_count > 1:
         unresolved += 1
     collision = ("contradictory" if affirmed and denied else "affirmed" if affirmed else "denied" if denied
                  else "uncertain" if unresolved else "unobserved")
     if mechanical and affirmed:
         collision = "contradictory"
-    relation = ("denied" if damage_denied else "pre_existing" if prior
-                else "associated" if collision == "affirmed" and (damage or lateral) and not unresolved else "unresolved")
+    relation = ("denied" if damage_denied else "pre_existing" if prior or historical
+                else "associated" if collision == "affirmed" and damage and not unresolved else "unresolved")
     return Narrative(collision, "affirmed" if mechanical else "uncertain" if unresolved else "unobserved",
                      relation, language, unresolved, lateral, tuple(damage),
-                     next(iter(lateral_sides)) if len(lateral_sides) == 1 else None)
+                     next(iter(lateral_sides)) if len(lateral_sides) == 1 else None,
+                     "historical" if historical else "near_miss" if near_miss else
+                     "direct" if "direct" in assertions else "event_summary" if assertions else
+                     "mechanical" if mechanical else "unverified",
+                     next(iter(dates)) if len(dates) == 1 else None, tuple(sorted(kinds)))
 
 
 def compare_scope(repair: Scope, incident: Narrative) -> str:
@@ -240,8 +365,8 @@ def compare_scope(repair: Scope, incident: Narrative) -> str:
     if not candidates:
         if incident.damage:
             return "unrelated"
-        if incident.lateral and repair.side:
-            return "conflicting" if incident.lateral_side not in (None, repair.side) else "matched"
+        if incident.lateral_side and repair.side and incident.lateral_side != repair.side:
+            return "conflicting"
         return "missing"
     missing = False
     for item in candidates:
@@ -251,7 +376,7 @@ def compare_scope(repair: Scope, incident: Narrative) -> str:
         pairs = ((item.side, repair.side), (item.position, repair.position), (item.damage_type, repair.damage_type))
         if any(expected and actual and expected != actual for expected, actual in pairs):
             continue
-        if any(expected and not actual for expected, actual in pairs):
+        if item.side != repair.side or item.position != repair.position or (item.damage_type and not repair.damage_type):
             missing = True
         elif (item.side and repair.side) or (item.position and repair.position) or (item.damage_type and repair.damage_type):
             return "matched"

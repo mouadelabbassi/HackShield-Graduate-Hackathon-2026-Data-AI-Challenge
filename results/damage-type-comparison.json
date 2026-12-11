@@ -1,0 +1,193 @@
+{
+  "input": "synthetic accepted observations and a no-result control",
+  "baseline_positive_acknowledgments": 0,
+  "cases": 16,
+  "true_positives": 7,
+  "false_positives": 0,
+  "false_negatives": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "results": [
+    {
+      "case": "light",
+      "expected": true,
+      "agreement": true,
+      "material": false,
+      "evidence_ids": [
+        "ev-3",
+        "ev-5"
+      ],
+      "fraud_unchanged": true,
+      "zone_assessed": false,
+      "repair_proof_count": 0
+    },
+    {
+      "case": "component",
+      "expected": true,
+      "agreement": true,
+      "material": false,
+      "evidence_ids": [
+        "ev-3",
+        "ev-5"
+      ],
+      "fraud_unchanged": true,
+      "zone_assessed": false,
+      "repair_proof_count": 0
+    },
+    {
+      "case": "dent",
+      "expected": true,
+      "agreement": true,
+      "material": false,
+      "evidence_ids": [
+        "ev-3",
+        "ev-5"
+      ],
+      "fraud_unchanged": true,
+      "zone_assessed": false,
+      "repair_proof_count": 0
+    },
+    {
+      "case": "tear",
+      "expected": true,
+      "agreement": true,
+      "material": false,
+      "evidence_ids": [
+        "ev-3",
+        "ev-5"
+      ],
+      "fraud_unchanged": true,
+      "zone_assessed": false,
+      "repair_proof_count": 0
+    },
+    {
+      "case": "hole",
+      "expected": true,
+      "agreement": true,
+      "material": false,
+      "evidence_ids": [
+        "ev-3",
+        "ev-5"
+      ],
+      "fraud_unchanged": true,
+      "zone_assessed": false,
+      "repair_proof_count": 0
+    },
+    {
+      "case": "paint",
+      "expected": true,
+      "agreement": true,
+      "material": false,
+      "evidence_ids": [
+        "ev-3",
+        "ev-5"
+      ],
+      "fraud_unchanged": true,
+      "zone_assessed": false,
+      "repair_proof_count": 0
+    },
+    {
+      "case": "glass",
+      "expected": true,
+      "agreement": true,
+      "material": false,
+      "evidence_ids": [
+        "ev-3",
+        "ev-5"
+      ],
+      "fraud_unchanged": true,
+      "zone_assessed": false,
+      "repair_proof_count": 0
+    },
+    {
+      "case": "bare_scratch",
+      "expected": false,
+      "agreement": false,
+      "material": false,
+      "evidence_ids": [],
+      "fraud_unchanged": true,
+      "zone_assessed": false,
+      "repair_proof_count": 0
+    },
+    {
+      "case": "unmatched_type",
+      "expected": false,
+      "agreement": false,
+      "material": false,
+      "evidence_ids": [],
+      "fraud_unchanged": true,
+      "zone_assessed": false,
+      "repair_proof_count": 0
+    },
+    {
+      "case": "different_canonical_type",
+      "expected": false,
+      "agreement": false,
+      "material": false,
+      "evidence_ids": [],
+      "fraud_unchanged": true,
+      "zone_assessed": false,
+      "repair_proof_count": 0
+    },
+    {
+      "case": "low_score",
+      "expected": false,
+      "agreement": false,
+      "material": false,
+      "evidence_ids": [],
+      "fraud_unchanged": true,
+      "zone_assessed": false,
+      "repair_proof_count": 0
+    },
+    {
+      "case": "avoidance",
+      "expected": false,
+      "agreement": false,
+      "material": false,
+      "evidence_ids": [],
+      "fraud_unchanged": true,
+      "zone_assessed": false,
+      "repair_proof_count": 0
+    },
+    {
+      "case": "history",
+      "expected": false,
+      "agreement": false,
+      "material": false,
+      "evidence_ids": [],
+      "fraud_unchanged": true,
+      "zone_assessed": false,
+      "repair_proof_count": 0
+    },
+    {
+      "case": "different_date",
+      "expected": false,
+      "agreement": false,
+      "material": false,
+      "evidence_ids": [],
+      "fraud_unchanged": true,
+      "zone_assessed": false,
+      "repair_proof_count": 0
+    },
+    {
+      "case": "empty",
+      "expected": false,
+      "agreement": false,
+      "material": false,
+      "evidence_ids": [],
+      "fraud_unchanged": true,
+      "zone_assessed": false,
+      "repair_proof_count": 0
+    },
+    {
+      "case": "synthetic_caption",
+      "expected": false,
+      "agreement": false,
+      "material": false,
+      "evidence_ids": [],
+      "fraud_unchanged": true,
+      "zone_assessed": false,
+      "repair_proof_count": 0
+    }
+  ]
+}

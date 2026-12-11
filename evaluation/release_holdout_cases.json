@@ -1,0 +1,20 @@
+[
+  {"id":"release-01","outcome":"human_review","event":"mechanical_failure","description":"The engine failed. The recovery driver saw no impact marks.","no_estimate":true},
+  {"id":"release-02","outcome":"human_review","event":"mechanical_failure","description":"Panne du moteur. Aucun constat de collision ne figure au dossier.","no_estimate":true},
+  {"id":"release-03","outcome":"human_review","event":"mechanical_failure","description":"Mechanical breakdown. No impact has yet been corroborated.","no_estimate":true},
+  {"id":"release-04","outcome":"human_review","event":"mechanical_failure","description":"Le moteur a lâché. Le conducteur pense qu’il n’y a pas eu de choc.","no_estimate":true},
+  {"id":"release-05","outcome":"not_covered","event":"mechanical_failure","description":"The engine failed. There was no impact.","no_estimate":true},
+  {"id":"release-06","outcome":"not_covered","event":"mechanical_failure","description":"Le moteur a lâché. Il n’y a pas eu de choc.","no_estimate":true},
+  {"id":"release-07","outcome":"human_review","description":"Side impact at low speed.","scope":"left rear fender"},
+  {"id":"release-08","outcome":"human_review","description":"Choc latéral à droite.","scope":"rétroviseur droit et aile arrière droite"},
+  {"id":"release-09","outcome":"human_review","description":"A delivery van hit the front fender.","scope":"right front fender"},
+  {"id":"release-10","outcome":"covered","description":"A truck struck the right front fender and the right mirror.","scope":"right front fender and right mirror","eligible_cents":120000},
+  {"id":"release-11","outcome":"covered","description":"Le choc a endommagé le rétroviseur droit et l’aile arrière droite.","scope":"rétroviseur droit et aile arrière droite","eligible_cents":120000},
+  {"id":"release-12","outcome":"covered","description":"A trailer hit the left rear fender.","scope":"left rear fender and right mirror","items":[["repair left rear fender",825],["replace right mirror",375]],"eligible_cents":82500},
+  {"id":"release-13","outcome":"human_review","description":"A trailer hit the left rear fender.","scope":"left rear fender and right mirror","items":[["repair left rear fender",1200]]},
+  {"id":"release-14","outcome":"human_review","description":"Un chariot a heurté le rétroviseur gauche.","scope":"rétroviseur gauche et aile arrière droite"},
+  {"id":"release-15","outcome":"human_review","description":"A truck struck the right rear door.","scope":"right rear door","no_estimate":true},
+  {"id":"release-16","outcome":"human_review","description":"Un camion a heurté l’aile avant droite.","scope":"aile avant droite","conflicting_deductible":true},
+  {"id":"release-17","outcome":"not_covered","description":"A truck struck the rear left door.","date":"2026-10-01","no_estimate":true},
+  {"id":"release-18","outcome":"human_review","description":"A gate hit the left rear door and the left mirror.","scope":"left rear door and left mirror","items":[["repair left rear door",700],["replace left mirror",460]]}
+]

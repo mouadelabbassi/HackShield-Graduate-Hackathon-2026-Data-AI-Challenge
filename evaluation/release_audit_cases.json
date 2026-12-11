@@ -1,0 +1,15 @@
+[
+  {"id":"negation-evidence-english","event":"mechanical_failure","description":"Engine failure. The mechanic found no collision damage.","scope":"left front door","outcome":"human_review"},
+  {"id":"negation-document-english","event":"mechanical_failure","description":"Engine failure. I have no collision report.","scope":"left front door","outcome":"human_review"},
+  {"id":"negation-qualified-french","event":"mechanical_failure","description":"Panne mécanique. Le garage constate sans choc apparent.","scope":"left front door","outcome":"human_review"},
+  {"id":"event-correction-after-conjunction","event":"mechanical_failure","description":"Engine failure. No collision confirmed by the workshop.","scope":"left front door","outcome":"human_review"},
+  {"id":"scope-unspecified-side","event":"collision","description":"Lateral impact while parking.","scope":"right rear door","outcome":"human_review"},
+  {"id":"scope-only-side","event":"collision","description":"There was a lateral collision on the right side.","scope":"right front door and right rear door","outcome":"human_review"},
+  {"id":"current-control-english","event":"collision","description":"A van hit the left front door while parking.","scope":"left front door","outcome":"covered"},
+  {"id":"current-control-french","event":"collision","description":"La collision a endommagé la portière avant gauche.","scope":"left front door","outcome":"covered"},
+  {"id":"direct-denial-control","event":"mechanical_failure","description":"Engine failure. No collision.","scope":"left front door","outcome":"not_covered"},
+  {"id":"near-miss-control","event":"collision","description":"I swerved to avoid a collision on the left front door.","scope":"left front door","outcome":"human_review"},
+  {"id":"historical-control","event":"collision","description":"Une ancienne collision a endommagé la portière avant gauche.","scope":"left front door","outcome":"human_review"},
+  {"id":"dates-conflict-control","event":"collision","description":"On 2025-07-15 a van hit the left front door.","scope":"left front door","outcome":"human_review"},
+  {"id":"attribution-control","event":"collision","description":"The mechanic said a collision damaged the left front door.","scope":"left front door","outcome":"human_review"}
+]

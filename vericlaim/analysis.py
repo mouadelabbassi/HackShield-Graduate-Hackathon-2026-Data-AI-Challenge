@@ -7,7 +7,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from urllib.parse import quote
 
-from .claim_semantics import interpret_narrative
+from .claim_semantics import interpret_narrative, scope_observations
 from .consistency import (
     audit_consistency, compare_observations, contract_topics, normalize_incident_type,
 )
@@ -22,6 +22,7 @@ from .evidence import (
 from .fraud import FraudConfig, reuse_observations, score_fraud
 from .models import Issue
 from .specialists.form import form_fields
+from .specialists.audio import valid_segment
 
 
 @dataclass(frozen=True)
@@ -61,7 +62,7 @@ def valid_draft_record(item: dict, claim_id: str) -> bool:
     ], sort_keys=True)
     return (
         item.get("claim_id") == claim_id and bool(item.get("source_ref", "").strip())
-        and source_type in {"form", "image", "pdf"}
+        and source_type in {"form", "image", "pdf", "audio"}
         and SPECIALIST_CONFIDENCE.get(method) == (source_type, item.get("producer"), basis)
         and (basis != "literal_observation" or item["confidence"] == 1.0)
         and (source_type == "form" or isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest) is not None)
@@ -95,6 +96,11 @@ def authorized_draft(records: list[dict], plan) -> bool:
         if method == "txt_field" and attachment.media_type != "text/plain":
             return False
         if method in {"pdf_text", "pdf_ocr"} and attachment.media_type != "application/pdf":
+            return False
+        if method == "whisper_segment" and (
+            attachment.media_type != "audio/wav" or not valid_segment(locator, row["attributes"])
+            or row["confidence"] != (0.0 if row["attributes"]["uncertain"] else 1.0)
+        ):
             return False
     return True
 
@@ -190,7 +196,7 @@ def validate_reuse(comparison, entries: list[dict], trusted_reuse) -> None:
 
 def validate_analysis_store(
     store: dict, *, config: FraudConfig | None = None, trusted_reuse=None, trusted_contract=None,
-    trusted_document_failures: int | None = None,
+    trusted_document_failures: int | None = None, trusted_audio_failures: int | None = None,
 ):
     validate_evidence_store(store)
     config = config or FraudConfig()
@@ -209,7 +215,12 @@ def validate_analysis_store(
             trusted_document_failures is not None and failures != trusted_document_failures
         ):
             raise EvidenceError("invalid_analysis", "Document failure status is inconsistent.")
-        comparison = compare_observations(records, config, failures)
+        audio_failures = store.get("audio_failures", 0)
+        if type(audio_failures) is not int or audio_failures < 0 or (
+            trusted_audio_failures is not None and audio_failures != trusted_audio_failures
+        ):
+            raise EvidenceError("invalid_analysis", "Audio failure status is inconsistent.")
+        comparison = compare_observations(records, config, failures, audio_failures)
         validate_contract(store, comparison, clauses)
         reuse = store["reuse_observations"]
         validate_reuse(comparison, reuse, trusted_reuse)
@@ -247,13 +258,19 @@ def safe_decision_attributes(record: dict, approved: dict) -> dict:
             interpretation = interpret_narrative(value, record["evidence_id"])
             facts = asdict(interpretation)
             facts["damage"] = list(facts["damage"])
+            facts.pop("reported_damage_types")
             result["narrative_interpretation"] = facts
             result["narrative_event"] = ("collision" if interpretation.collision == "affirmed" else
                                          "mechanical_failure" if interpretation.mechanical == "affirmed" else "unresolved")
         elif key == "repair_item" and record["source_type"] == "pdf":
-            result["item_cents"] = int(Decimal(value.rsplit(" | ", 1)[1]) * 100)
+            text, amount = value.rsplit(" | ", 1)
+            result["item_cents"] = int(Decimal(amount) * 100)
+            components = scope_observations(text)
+            if len(components) == 1:
+                result["priced_component"] = asdict(components[0])
         elif key == "repair_scope" and record["source_type"] == "pdf":
             result["has_repair_scope"] = True
+            result["declared_components"] = [asdict(part) for part in scope_observations(value)]
         elif record["source_type"] == "contract" and key == "topic" and value in TOPIC_QUERIES:
             # Validation binds this enum to the independently resolved catalog entry.
             result[key] = value
@@ -334,7 +351,7 @@ def decision_sections(store: dict, comparison) -> dict:
 
 
 def decision_numeric_details(details: dict) -> dict:
-    numbers = {key: details[key] for key in ("days", "relevant_peer_count", "document_failures")
+    numbers = {key: details[key] for key in ("days", "relevant_peer_count", "document_failures", "audio_failures")
                if type(details.get(key)) is int}
     numbers.update({
         key: details[key] for key in ("difference_eur", "declared_amount_eur", "repair_total_eur")
@@ -347,7 +364,7 @@ def decision_numeric_details(details: dict) -> dict:
 
 def prepare_decision_snapshot(
     store: dict, config: FraudConfig, reuse: list[dict], trusted_contract, grounded_records: list[dict],
-    *, trusted_document_failures: int | None = None,
+    *, trusted_document_failures: int | None = None, trusted_audio_failures: int | None = None,
 ) -> bytes:
     claim_id = store["claim_id"]
     approved_records = [*grounded_records, *trusted_contract[1]]
@@ -363,7 +380,7 @@ def prepare_decision_snapshot(
     return serialize_decision_store(
         store, claim_id=claim_id, sources=sources, approved_facts=approvals, config=config,
         trusted_reuse=reuse, trusted_contract=trusted_contract,
-        trusted_document_failures=trusted_document_failures,
+        trusted_document_failures=trusted_document_failures, trusted_audio_failures=trusted_audio_failures,
     )
 
 
@@ -388,6 +405,7 @@ def analyze_batch(
     pairs = list(zip(plans, executions, strict=True))
     comparisons = {}
     document_failures = {}
+    audio_failures = {}
     for plan, execution in pairs:
         claim, draft = plan.claim, execution.evidence_store_draft
         if claim is None or draft is None:
@@ -398,8 +416,11 @@ def analyze_batch(
             validate_specialist_records(draft["evidences"])
             if authorized_draft(draft["evidences"], plan):
                 failures = document_failure_count(plan, execution)
-                comparisons[claim.claim_id] = compare_observations(draft["evidences"], config, failures)
+                unprocessed_audio = sum(len(stage.issues) for stage in execution.stages
+                                        if stage.specialist == "audio" and stage.status in {"partial", "failed"})
+                comparisons[claim.claim_id] = compare_observations(draft["evidences"], config, failures, unprocessed_audio)
                 document_failures[claim.claim_id] = failures
+                audio_failures[claim.claim_id] = unprocessed_audio
         except (EvidenceError, KeyError, TypeError, ValueError, ArithmeticError):
             continue
     fixtures = {plan.claim_id for plan in plans if plan.official_fixture}
@@ -437,8 +458,11 @@ def analyze_batch(
                 "consistency": audit_consistency(comparison, contract, clauses, reuse), "reuse_observations": reuse,
                 "document_failures": document_failures[claim.claim_id],
             }
+            if audio_failures[claim.claim_id]:
+                store["audio_failures"] = audio_failures[claim.claim_id]
             snapshot = prepare_decision_snapshot(store, config, reuse, trusted_contract, draft["evidences"],
-                                                 trusted_document_failures=document_failures[claim.claim_id])
+                                                 trusted_document_failures=document_failures[claim.claim_id],
+                                                 trusted_audio_failures=audio_failures[claim.claim_id])
             authority = decision_authority(snapshot, store)
         except (EvidenceError, AttributeError, KeyError, TypeError, ValueError, ArithmeticError) as error:
             code = error.code if isinstance(error, EvidenceError) else "analysis_failed"

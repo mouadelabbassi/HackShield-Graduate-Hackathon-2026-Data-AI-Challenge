@@ -3,16 +3,17 @@ from time import perf_counter
 
 from .analysis import analyze_batch
 from .contracts import ContractError, ContractOptions, load_catalog
-from .decisions import report_decision
+from .decisions import fallback_report, report_decision
+from .domain import classify_domain, corroborated_outside
 from .intake import dossier_root_for_manifest
-from .pipeline import execute_plan, prepare_claims
+from .pipeline import ClaimExecution, execute_plan, prepare_claims
 from .yolo import MODEL_LIMITS
 
 
 def process_manifest(manifest, *, root=None, policies=None, official_fixtures=False, plan_only=False,
                      evidence_only=False, analysis_only=False, contract_catalog=None, fraud_config=None,
                      options=ContractOptions(), semantic=None, ocr=None, detector=None, progress=None,
-                     specialist_workers=2, profile=None):
+                     specialist_workers=2, profile=None, audio=None, domain_model=None, advisor=None):
     start = perf_counter()
     if progress:
         progress("validating")
@@ -22,6 +23,15 @@ def process_manifest(manifest, *, root=None, policies=None, official_fixtures=Fa
         profile["intake_seconds"] = perf_counter() - start
     if plan_only:
         return rows
+    start = perf_counter()
+    if domain_model is not None:
+        for row, plan in zip(rows, plans):
+            if plan.claim:
+                classification = classify_domain(plan.claim.incident.description, domain_model)
+                row["domain_classification"] = {**classification, "declared": plan.claim.domain,
+                                                "outside_scope": corroborated_outside(classification)}
+    if profile is not None:
+        profile["domain_seconds"] = perf_counter() - start
 
     if progress:
         progress("extracting")
@@ -29,12 +39,15 @@ def process_manifest(manifest, *, root=None, policies=None, official_fixtures=Fa
     executions = []
     if profile is not None:
         profile["claims"] = []
-    for plan in plans:
+    for row, plan in zip(rows, plans):
         start = perf_counter()
         stage_seconds = {} if profile is not None else None
-        executions.append(execute_plan(plan, root, ocr=ocr, detector=detector, specialist_workers=specialist_workers,
-                                       stage_seconds=stage_seconds,
-                                       detector_limits=MODEL_LIMITS if detector is not None else None))
+        if row.get("domain_classification", {}).get("outside_scope"):
+            executions.append(ClaimExecution("outside_domain", None))
+        else:
+            executions.append(execute_plan(plan, root, ocr=ocr, detector=detector, specialist_workers=specialist_workers,
+                                           stage_seconds=stage_seconds, audio=audio,
+                                           detector_limits=MODEL_LIMITS if detector is not None else None))
         if profile is not None:
             profile["claims"].append({"claim_id": plan.claim_id, "extraction_seconds": perf_counter() - start,
                                       "specialist_seconds": stage_seconds})
@@ -65,8 +78,14 @@ def process_manifest(manifest, *, root=None, policies=None, official_fixtures=Fa
         }
         if not analysis_only:
             start = perf_counter()
-            row["decision"] = report_decision(analysis.decision_snapshot, analysis.validated_evidence_store,
-                                              authority=analysis.decision_authority)
+            if row.get("domain_classification", {}).get("outside_scope"):
+                row["decision"] = fallback_report("outside_domain")
+            else:
+                row["decision"] = report_decision(analysis.decision_snapshot, analysis.validated_evidence_store,
+                                                  authority=analysis.decision_authority)
+                if advisor is not None and row["decision"]["citation_validation"] == "valid":
+                    from .advisor import advise
+                    row["advisor"] = advise(advisor, analysis.decision_context, row["decision"])
             if profile is not None:
                 profile["claims"][index]["decision_seconds"] = perf_counter() - start
     return rows

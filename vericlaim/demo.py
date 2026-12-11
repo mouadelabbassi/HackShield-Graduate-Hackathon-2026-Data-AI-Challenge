@@ -4,25 +4,31 @@ import binascii
 import hashlib
 import json
 import math
+import os
 import re
 import secrets
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from importlib.util import find_spec
 from pathlib import Path
 from time import perf_counter
 from types import SimpleNamespace
 from urllib.parse import parse_qs, quote, urlsplit
 from uuid import uuid4
 
+from .arbiter import read_json
 from .attachments import read_verified_attachment
 from .contracts import DECISION_RULES, FIXTURE_TOPICS
 from .demo_store import DemoStore, now, serialized
 from .intake import DEMO_MANIFEST, FIXTURE_ROOT, PACK_MANIFEST, dossier_root_for_manifest
+from .letters import settlement_pdf
 from .models import Attachment
 from .pipeline import MAX_SPECIALIST_WORKERS
 from .specialists.ocr import local_ocr
+from .specialists.audio import local_whisper
+from .telemetry import execution_trace
 from .workflow import process_manifest
 from .yolo import configure_detector
 
@@ -31,10 +37,31 @@ WEB = Path(__file__).parent / "web"
 MAX_BODY = 15 * 1024 * 1024
 MAX_FILE = 4 * 1024 * 1024
 MAX_UPLOAD = 10 * 1024 * 1024
-FILE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_. -]{0,99}\.(?:txt|pdf|png|jpe?g)", re.I)
+MAX_EVALUATION_BYTES = 512 * 1024
+FILE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_. -]{0,99}\.(?:txt|pdf|png|jpe?g|wav)", re.I)
 DEVICE_NAME = re.compile(r"con|prn|aux|nul|com[1-9]|lpt[1-9]", re.I)
 CASE_KEY = re.compile(r"[a-z0-9-]{1,48}")
 DEMO_POLICY = "POL-LOCAL-AUTO-001"
+
+
+def local_model_settings(path: Path) -> dict:
+    try:
+        with path.open("rb") as source:
+            settings = read_json(source.read(4097), 4096)
+    except FileNotFoundError:
+        return {}
+    fields = {"model_manifest", "model_sha256", "audio_model", "audio_sha256"}
+    if not isinstance(settings, dict) or settings.keys() - fields:
+        raise ValueError("Invalid model settings; expected paths and SHA-256 checksums.")
+    for name, digest in (("model_manifest", "model_sha256"), ("audio_model", "audio_sha256")):
+        if name not in settings and digest not in settings:
+            continue
+        value = settings.get(name)
+        hash_value = settings.get(digest)
+        if not isinstance(value, str) or not value.strip() or not isinstance(hash_value, str) or not re.fullmatch(r"[a-f0-9]{64}", hash_value):
+            raise ValueError("Each configured model needs a path and its SHA-256 checksum.")
+        settings[name] = path.parent / value
+    return settings
 
 
 def unique_members(pairs):
@@ -51,8 +78,8 @@ def reject_constant(_):
 def read_evaluation(path: Path) -> dict | None:
     try:
         with path.open("rb") as source:
-            raw = source.read(256 * 1024 + 1)
-        if len(raw) > 256 * 1024:
+            raw = source.read(MAX_EVALUATION_BYTES + 1)
+        if len(raw) > MAX_EVALUATION_BYTES:
             raise ValueError("Evaluation artifact exceeds the size limit.")
         result = json.loads(raw, object_pairs_hook=unique_members, parse_constant=reject_constant)
         if isinstance(result, dict) and "suites" not in result and "official_development" in result:
@@ -69,7 +96,8 @@ def read_evaluation(path: Path) -> dict | None:
 
 class LocalDemo:
     def __init__(self, state: Path, *, model_manifest=None, model_sha256=None, device="cpu", ocr=None,
-                 evaluation=WEB / "evaluation.json", hourly_cost=None, specialist_workers=2):
+                 evaluation=WEB / "evaluation.json", hourly_cost=None, specialist_workers=2, audio_model=None, audio_sha256=None,
+                 domain_model=None, advisor=None):
         self.state = state.resolve()
         if self.state.is_relative_to(FIXTURE_ROOT.resolve()):
             raise ValueError("Keep the local state directory outside the official datasets.")
@@ -93,6 +121,23 @@ class LocalDemo:
         self.detector, self.damage_model = configure_detector(model_manifest, model_sha256, device)
         self.specialist_workers = specialist_workers
         self.ocr = ocr
+        if any(path is not None and path.resolve().is_relative_to(self.state) for path in (audio_model, domain_model, advisor)):
+            raise ValueError("Keep optional models outside the demo state.")
+        try:
+            self.audio = local_whisper(audio_model)
+            if audio_sha256 is not None and (self.audio is None or self.audio.revision != audio_sha256):
+                self.audio = None
+                self.audio_status = "verification_failed"
+            else:
+                self.audio_status = "configured" if self.audio else "not_configured"
+            if self.audio and find_spec("faster_whisper") is None:
+                self.audio = None
+                self.audio_status = "runtime_unavailable"
+        except (ValueError, OSError):
+            self.audio = None
+            self.audio_status = "verification_failed"
+        self.domain_model = domain_model
+        self.advisor = advisor
         self.evaluation = read_evaluation(evaluation)
         self.hourly_cost = hourly_cost
         self.token = secrets.token_urlsafe(32)
@@ -105,8 +150,13 @@ class LocalDemo:
         registry = trusted / "policies.json"
         catalog = trusted / "catalog.json"
         source = (FIXTURE_ROOT / "synthetic-dataset/contracts/auto-policy-synthetic.md").read_bytes()
-        policy = {"policy_id": DEMO_POLICY, "policy_version": "local-demo-v1", "coverage": ["collision_damage"],
+        legacy_policy = {"policy_id": DEMO_POLICY, "policy_version": "local-demo-v1", "coverage": ["collision_damage"],
                   "deductible_eur": 300, "effective_from": "2026-01-01", "effective_to": "2026-12-31"}
+        policy = dict(legacy_policy, policy_version="local-demo-v2", deductible_eur=150)
+        legacy_bytes = serialized([legacy_policy]).encode("utf-8")
+        if not registry.is_symlink() and registry.is_file() and registry.stat().st_size == len(legacy_bytes):
+            if registry.read_bytes() == legacy_bytes:
+                policy = legacy_policy
         binding = {"policy_id": policy["policy_id"], "policy_version": policy["policy_version"],
                    "contract_path": contract.name, "sha256": hashlib.sha256(source).hexdigest(),
                    "clause_topics": FIXTURE_TOPICS,
@@ -139,7 +189,9 @@ class LocalDemo:
                             for i, (row, form) in enumerate(zip(rows, forms)))
 
     def info(self):
-        return {"token": self.token, "damage_model": self.damage_model, "demo_policy": self.local_policy}
+        return {"token": self.token, "damage_model": self.damage_model, "demo_policy": {**self.local_policy, "currency": "EUR"},
+                "letters_available": find_spec("reportlab") is not None,
+                "audio_model": self.audio.revision if self.audio else None, "audio_status": self.audio_status}
 
     def prepare_upload(self, payload, key):
         if type(payload) is not dict or set(payload) != {"authorized_test_data", "claim", "files"}:
@@ -164,7 +216,7 @@ class LocalDemo:
             name = entry["name"]
             if (not FILE_NAME.fullmatch(name) or ".." in name or DEVICE_NAME.fullmatch(name.split(".", 1)[0].strip())
                     or name.casefold() in files):
-                raise ValueError("Use unique local TXT, PDF, JPEG or PNG filenames.")
+                raise ValueError("Use unique local TXT, PDF, JPEG, PNG or WAV filenames.")
             if type(entry["data"]) is not str or not 0 < len(entry["data"]) <= (MAX_FILE + 2) // 3 * 4:
                 raise ValueError("An attachment is empty or exceeds the 4 MiB limit.")
             try:
@@ -203,12 +255,16 @@ class LocalDemo:
     def process_upload(self, key, manifest):
         start = perf_counter()
         try:
+            profile = {}
             row, = process_manifest(manifest, policies=self.registry, contract_catalog=self.catalog, ocr=self.ocr,
                                     detector=self.detector, progress=lambda phase: self.store.phase(key, phase),
-                                    specialist_workers=self.specialist_workers)
+                                    specialist_workers=self.specialist_workers, audio=self.audio, profile=profile,
+                                    domain_model=self.domain_model, advisor=self.advisor)
             row["damage_model"] = {key: self.damage_model.get(key) for key in
                                    ("status", "model_id", "revision", "manifest_sha256", "device")}
-            self.store.complete(key, row, round(perf_counter() - start, 3))
+            profile["wall_seconds"] = round(perf_counter() - start, 3)
+            row["telemetry"] = execution_trace(profile, row, self.hourly_cost)
+            self.store.complete(key, row, profile["wall_seconds"])
         except Exception:
             self.store.fail(key)
         finally:
@@ -249,6 +305,9 @@ class LocalDemo:
             "original_source_references": {"form": data.get("form_ref"), "attachments": record["sources"]},
             "specialist_stages": (data.get("execution") or {}).get("stages", ()),
             "damage_model_at_processing": data.get("damage_model"),
+            "telemetry": data.get("telemetry"),
+            "domain_classification": data.get("domain_classification"),
+            "advisor": data.get("advisor"),
             "review_history": record["reviews"],
         }
 
@@ -347,10 +406,16 @@ class DemoHandler(BaseHTTPRequestHandler):
                     self.send_json(app.detail(key))
                 elif route == ["report"]:
                     self.send_json(app.audit_report(key), attachment="vericlaim-decision.json")
+                elif len(route) == 2 and route[0] == "letter" and route[1] in {"en", "fr"}:
+                    if find_spec("reportlab") is None:
+                        self.handle_error_response("Install the optional letters dependency.", HTTPStatus.SERVICE_UNAVAILABLE)
+                        return
+                    self.send_body(settlement_pdf(app.audit_report(key), route[1]), "application/pdf",
+                                   attachment=f"vericlaim-draft-{route[1]}.pdf", source=True)
                 elif len(route) == 2 and route[0] == "sources" and re.fullmatch(r"[0-9]{1,2}", route[1]):
                     data, media = app.original_source(key, int(route[1]))
                     suffix = {"application/pdf": "pdf", "text/plain": "txt", "image/png": "png",
-                              "image/jpeg": "jpg", "image/svg+xml": "svg"}[media]
+                              "image/jpeg": "jpg", "image/svg+xml": "svg", "audio/wav": "wav"}[media]
                     download = "download" in parse_qs(url.query)
                     self.send_body(data, media, attachment=f"source.{suffix}" if download else None, source=True)
                 else:
@@ -417,12 +482,28 @@ def main():
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--ocr", action="store_true")
     parser.add_argument("--ocr-language", default="eng")
+    parser.add_argument("--audio-model", type=Path)
+    parser.add_argument("--core", action="store_true", help="Ignore the saved local model configuration.")
+    parser.add_argument("--domain-model", type=Path)
+    parser.add_argument("--advisor-gguf", type=Path)
     parser.add_argument("--compute-eur-hour", type=float)
     parser.add_argument("--specialist-workers", type=int, choices=range(1, MAX_SPECIALIST_WORKERS + 1), default=2)
     args = parser.parse_args()
-    app = LocalDemo(args.state, model_manifest=args.model_manifest, model_sha256=args.model_sha256, device=args.device,
+    model_settings = {}
+    if not args.core:
+        app_data = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".config")
+        try:
+            model_settings = local_model_settings(app_data / "VeriClaim" / "models.json")
+        except (OSError, ValueError, RecursionError):
+            parser.error("Local VeriClaim models.json is invalid. Correct it or use --core.")
+    if args.model_manifest is not None or args.model_sha256 is not None:
+        model_settings.update(model_manifest=args.model_manifest, model_sha256=args.model_sha256)
+    if args.audio_model is not None:
+        model_settings.update(audio_model=args.audio_model, audio_sha256=None)
+    app = LocalDemo(args.state, device=args.device,
                     ocr=local_ocr(args.ocr_language) if args.ocr else None, evaluation=args.evaluation,
-                    hourly_cost=args.compute_eur_hour, specialist_workers=args.specialist_workers)
+                    hourly_cost=args.compute_eur_hour, specialist_workers=args.specialist_workers,
+                    domain_model=args.domain_model, advisor=args.advisor_gguf, **model_settings)
     try:
         app.seed_official()
         with DemoHttpServer(args.port, app) as server:

@@ -202,32 +202,48 @@ def main():
     parser.add_argument("--runs", type=int, default=5)
     parser.add_argument("--eur-hour", type=float, default=0.10)
     parser.add_argument("--output-dir", type=Path, help="Save the example, decision suites and operational measurements.")
+    parser.add_argument("--dashboard-artifact", type=Path, help="Save a compact dashboard copy of verified suite results.")
     args = parser.parse_args()
     if not 1 <= args.runs <= 10 or not math.isfinite(args.eur_hour) or args.eur_hour < 0:
         parser.error("Choose one to ten repetitions and a finite nonnegative hourly cost.")
+    if args.dashboard_artifact and not args.output_dir:
+        parser.error("--dashboard-artifact requires --output-dir.")
     holdout = final_holdout()
-    covered = process([str(PACK), "--official-fixtures"])[0]["claims"][0]
-    assert report_citations_valid(covered)
+    example = process([str(PACK), "--official-fixtures"])[0]["claims"][0]
+    assert report_citations_valid(example)
     result = {"runtime": sys.version.split()[0], "holdout": holdout, "parallel_benchmark": benchmark(args.runs),
               "invalid_output_checks": invalid_output_checks(),
               "cost": {"external_api_eur": 0, "assumed_eur_per_hour": args.eur_hour,
                        "estimated_eur_per_claim": args.eur_hour * holdout["seconds"]["end_to_end"]["mean"] / 3600,
                        "basis": "Local measured wall time times assumed compute rate; excludes training, labor and storage."}}
-    result["example_decision"] = {"claim_id": covered["claim_id"], **covered["decision"]}
+    result["example_decision"] = {"claim_id": example["claim_id"], **example["decision"]}
     if args.output_dir is None:
         print(json.dumps(result, indent=2, ensure_ascii=True))
         return 0
     suites = run_suites(3)
+    evaluation = {"revision": "jury dossier and payment reconciliation checks", "runs": 3, "suites": suites}
+    from evaluation.extension_dashboard import summary
+
+    try:
+        evaluation["extensions"] = summary()
+    except FileNotFoundError:
+        pass
     directory = args.output_dir
     directory.mkdir(parents=True, exist_ok=True)
     for name, value in {
         "example-decision.json": result.pop("example_decision"),
         "operational-metrics.json": result,
-        "evaluation.json": {"revision": "final hardening", "runs": 3, "suites": suites},
+        "evaluation.json": evaluation,
     }.items():
         (directory / name).write_text(json.dumps(value, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
-    return int(any(value["status"] != "evaluated" for value in suites.values())
-               or not result["parallel_benchmark"]["identical_claim_report_and_evidence"])
+    passed = all(value["status"] == "evaluated" and value["metrics"].get("accuracy", 1) == 1
+                 for value in suites.values()) and result["parallel_benchmark"]["identical_claim_report_and_evidence"]
+    if args.dashboard_artifact and all("metrics" in suite for suite in suites.values()):
+        compact = {name: {key: value for key, value in suite.items() if key != "repeats"}
+                   for name, suite in suites.items()}
+        args.dashboard_artifact.write_text(json.dumps({**evaluation, "suites": compact}, indent=2) + "\n",
+                                           encoding="utf-8")
+    return int(not passed)
 
 
 if __name__ == "__main__":

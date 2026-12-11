@@ -141,7 +141,7 @@ def project_attributes(approved: dict, reported: dict) -> dict:
 def serialize_decision_store(
     store: dict, *, claim_id: str, sources: dict[str, EvidenceSource],
     approved_facts: dict[str, ApprovedFacts], config=None, trusted_reuse=None, trusted_contract=None,
-    trusted_document_failures=None,
+    trusted_document_failures=None, trusted_audio_failures=None,
 ) -> bytes:
     """Use source permissions and facts supplied by the coordinator, outside the specialist payload."""
     validate_evidence_store(store)
@@ -154,7 +154,8 @@ def serialize_decision_store(
             raise EvidenceError("invalid_provenance", "Analysis handoff requires the coordinator's trusted contract.")
         comparison = validate_analysis_store(store, config=config, trusted_reuse=trusted_reuse,
                                              trusted_contract=trusted_contract,
-                                             trusted_document_failures=trusted_document_failures)
+                                             trusted_document_failures=trusted_document_failures,
+                                             trusted_audio_failures=trusted_audio_failures)
         sections = decision_sections(store, comparison)
         opaque_claim_id = "claim:" + hashlib.sha256(claim_id.encode("utf-8")).hexdigest()
         if {row["evidence_id"] for row in store["evidences"]} != approved_facts.keys():

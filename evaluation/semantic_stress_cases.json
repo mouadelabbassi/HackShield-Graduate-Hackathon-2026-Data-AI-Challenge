@@ -1,0 +1,14 @@
+[
+  {"id":"stress-01","outcome":"human_review","description":"I narrowly avoided a side impact while parking."},
+  {"id":"stress-02","outcome":"human_review","description":"I swerved to avoid a collision on the left front door."},
+  {"id":"stress-03","outcome":"human_review","description":"The left front door was damaged in a collision last year."},
+  {"id":"stress-04","outcome":"human_review","description":"My previous collision damaged the left front door."},
+  {"id":"stress-05","outcome":"human_review","description":"Une collision contre la portière avant gauche a été évitée."},
+  {"id":"stress-06","outcome":"human_review","description":"Un choc latéral a été évité pendant le stationnement."},
+  {"id":"stress-07","outcome":"human_review","description":"The driver expected the cart to hit the left front door."},
+  {"id":"stress-08","outcome":"human_review","description":"Un choc contre la portière avant gauche reste contesté."},
+  {"id":"stress-09","outcome":"human_review","description":"The garage report describes a collision against the left front door."},
+  {"id":"stress-10","outcome":"human_review","description":"Un choc a endommagé la portière avant gauche le 2026-07-14."},
+  {"id":"stress-11","outcome":"covered","description":"A van hit the left front door.","eligible_cents":120000},
+  {"id":"stress-12","outcome":"covered","description":"Une borne a heurté la portière avant gauche.","eligible_cents":120000}
+]

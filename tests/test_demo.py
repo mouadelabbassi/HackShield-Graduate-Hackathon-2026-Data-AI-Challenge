@@ -10,6 +10,32 @@ import pytest
 from PIL import Image
 
 from vericlaim.demo import DemoHttpServer, LocalDemo
+from vericlaim.yolo import configure_detector
+
+
+def test_demo_preserves_legacy_policy_and_pins_fresh_eur_policy(tmp_path):
+    app = LocalDemo(tmp_path)
+    try:
+        assert app.info()["demo_policy"]["currency"] == "EUR"
+        assert app.local_policy["deductible_eur"] == 150
+    finally:
+        app.close()
+    legacy = dict(app.local_policy, policy_version="local-demo-v1", deductible_eur=300)
+    app.registry.write_text(json.dumps([legacy]), encoding="utf-8")
+    catalog = json.loads(app.catalog.read_text(encoding="utf-8"))
+    catalog["policies"][0]["policy_version"] = "local-demo-v1"
+    app.catalog.write_text(json.dumps(catalog), encoding="utf-8")
+    reopened = LocalDemo(tmp_path)
+    try:
+        assert reopened.local_policy == legacy
+    finally:
+        reopened.close()
+
+
+def test_model_configuration_distinguishes_off_and_failed(tmp_path):
+    assert configure_detector(None, None)[1]["configuration"] == "not_configured"
+    detector, status = configure_detector(tmp_path / "missing.json", "0" * 64)
+    assert detector is None and status["configuration"] == "verification_failed"
 
 
 @pytest.fixture(scope="module")
@@ -63,12 +89,20 @@ def submit(local_demo, *files):
     pytest.fail("Claim never left the local processing queue.")
 
 
+def test_mad_quote_cannot_authorize_payment_under_eur_policy(local_demo):
+    _, detail = submit(local_demo, attachment("repair-estimate.txt",
+        b"Repair area: left front door\nTotal: 1850 MAD\nEstimate date: 2026-11-18\n"))
+    decision = detail["data"]["decision"]
+    assert decision["outcome"] == "human_review"
+    assert decision["amounts"] is None
+
+
 def test_interface_reports_all_official_cases_from_live_pipeline(local_demo):
     status, html, headers = call(local_demo, "/")
     assert status == 200 and b"VeriClaim" in html and "frame-ancestors 'none'" in headers["Content-Security-Policy"]
     status, dashboard, _ = call(local_demo, "/api/dashboard")
     assert status == 200 and dashboard["model"]["status"] == "unavailable"
-    expected = {"CLM-DEMO-001": "human_review", "CLM-SYN-001": "covered", "CLM-SYN-002": "human_review",
+    expected = {"CLM-DEMO-001": "human_review", "CLM-SYN-001": "human_review", "CLM-SYN-002": "human_review",
                 "CLM-SYN-003": "human_review", "CLM-SYN-004": "not_covered"}
     records = [row for row in dashboard["claims"] if row["fixture"]]
     assert {row["claim_id"]: row["outcome"] for row in records} == expected
@@ -140,7 +174,7 @@ def test_incomplete_dossier_and_unavailable_model_preserve_evidence_and_review(l
     quote = b"Repair area: left front door\nEstimate date: 2026-11-18\nTotal: 1850 EUR\n"
     key, claim = submit(local_demo, attachment("estimate.txt", quote), attachment("photo.png", image.getvalue()))
     assert claim["data"]["decision"]["outcome"] == "covered"
-    assert claim["data"]["decision"]["amounts"]["estimated_net_after_deductible_cents"] == 155000
+    assert claim["data"]["decision"]["amounts"]["estimated_net_after_deductible_cents"] == 170000
     stages = {row["specialist"]: row for row in claim["data"]["execution"]["stages"]}
     assert stages["image"]["inferences"][0]["outcome"]["status"] == "unavailable"
     store = claim["data"]["analysis"]["validated_evidence_store"]

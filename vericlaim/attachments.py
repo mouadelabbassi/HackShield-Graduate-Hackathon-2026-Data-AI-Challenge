@@ -16,8 +16,9 @@ FORMATS = {
     ".png": ("image", "image/png"),
     ".jpg": ("image", "image/jpeg"),
     ".jpeg": ("image", "image/jpeg"),
+    ".wav": ("audio", "audio/wav"),
 }
-DECLARED_ROLES = {"pdf": "document", "image": "image"}
+DECLARED_ROLES = {"pdf": "document", "image": "image", "audio": "audio"}
 WINDOWS_DEVICES = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"}
 WINDOWS_DEVICES.update(f"{prefix}{number}" for prefix in ("COM", "LPT") for number in "123456789¹²³")
 
@@ -58,6 +59,8 @@ def has_expected_header(media_type: str, header: bytes, complete: bool) -> bool:
         return header.startswith(b"\x89PNG\r\n\x1a\n")
     if media_type == "image/jpeg":
         return header.startswith(b"\xff\xd8\xff")
+    if media_type == "audio/wav":
+        return header.startswith(b"RIFF") and header[8:12] == b"WAVE"
     if media_type == "image/svg+xml":
         prefix = header.removeprefix(codecs.BOM_UTF8).lstrip()
         if prefix.startswith(b"<?xml"):
